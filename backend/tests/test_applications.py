@@ -119,3 +119,100 @@ def test_get_own_application(client):
 
     assert response.status_code == 200
     assert response.json()["id"] == created["id"]
+
+def create_one(client, headers, **extra):
+    return client.post(
+        "/api/applications", json={**PAYLOAD, **extra}, headers=headers
+    ).json()
+
+
+def test_update_changes_only_sent_fields(client):
+    headers = make_headers(client)
+    created = create_one(client, headers, location="Chennai")
+
+    response = client.patch(
+        f"/api/applications/{created['id']}",
+        json={"job_title": "Senior Developer"},
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["job_title"] == "Senior Developer"
+    assert body["location"] == "Chennai"
+
+
+def test_null_clears_a_field(client):
+    headers = make_headers(client)
+    created = create_one(client, headers, notes="remember to follow up")
+
+    response = client.patch(
+        f"/api/applications/{created['id']}", json={"notes": None}, headers=headers
+    )
+
+    assert response.json()["notes"] is None
+
+
+def test_status_change_adds_history_but_same_status_does_not(client, test_engine):
+    headers = make_headers(client)
+    created = create_one(client, headers)
+    url = f"/api/applications/{created['id']}"
+
+    client.patch(url, json={"status": "Applied"}, headers=headers)
+    client.patch(url, json={"status": "Applied"}, headers=headers)
+    client.patch(url, json={"status": "Interview"}, headers=headers)
+
+    with Session(test_engine) as db:
+        statuses = [
+            row.status
+            for row in db.scalars(
+                select(ApplicationStatusHistory).order_by(ApplicationStatusHistory.id)
+            )
+        ]
+    assert statuses == [
+        ApplicationStatus.WISHLIST,
+        ApplicationStatus.APPLIED,
+        ApplicationStatus.INTERVIEW,
+    ]
+
+
+def test_cannot_update_another_users_application(client):
+    owner = make_headers(client, "owner@example.com")
+    other = make_headers(client, "other@example.com")
+    created = create_one(client, owner)
+
+    response = client.patch(
+        f"/api/applications/{created['id']}", json={"notes": "hacked"}, headers=other
+    )
+
+    assert response.status_code == 404
+
+
+def test_update_rejects_invalid_status(client):
+    headers = make_headers(client)
+    created = create_one(client, headers)
+
+    response = client.patch(
+        f"/api/applications/{created['id']}", json={"status": "Hired"}, headers=headers
+    )
+
+    assert response.status_code == 422
+
+
+def test_delete_removes_application(client):
+    headers = make_headers(client)
+    created = create_one(client, headers)
+    url = f"/api/applications/{created['id']}"
+
+    assert client.delete(url, headers=headers).status_code == 204
+    assert client.get(url, headers=headers).status_code == 404
+
+
+def test_cannot_delete_another_users_application(client):
+    owner = make_headers(client, "owner@example.com")
+    other = make_headers(client, "other@example.com")
+    created = create_one(client, owner)
+    url = f"/api/applications/{created['id']}"
+
+    assert client.delete(url, headers=other).status_code == 404
+    assert client.get(url, headers=owner).status_code == 200

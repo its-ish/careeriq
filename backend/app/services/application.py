@@ -8,8 +8,7 @@ from app.models import (
     Job,
     User,
 )
-from app.schemas.application import ApplicationCreate, ApplicationRead
-
+from app.schemas.application import ApplicationCreate, ApplicationRead, ApplicationUpdate
 
 def _get_or_create_company(db: Session, user_id: int, name: str) -> Company:
     company = db.scalar(
@@ -73,6 +72,43 @@ def get_application(db: Session, user: User, application_id: int) -> Application
     )
     return db.scalar(stmt)
 
+
+def update_application(
+    db: Session, user: User, application: Application, data: ApplicationUpdate
+) -> Application:
+    changes = data.model_dump(exclude_unset=True)
+    job = application.job
+
+    if "company_name" in changes and changes["company_name"] is not None:
+        job.company = _get_or_create_company(db, user.id, changes["company_name"])
+    if "job_title" in changes and changes["job_title"] is not None:
+        job.title = changes["job_title"]
+    for field, attribute in (
+        ("job_description", "description"),
+        ("location", "location"),
+        ("job_type", "job_type"),
+        ("posting_url", "posting_url"),
+    ):
+        if field in changes:
+            setattr(job, attribute, changes[field])
+    if "applied_date" in changes:
+        application.applied_date = changes["applied_date"]
+    if "notes" in changes:
+        application.notes = changes["notes"]
+
+    new_status = changes.get("status")
+    if new_status is not None and new_status != application.status:
+        application.status = new_status
+        application.history.append(ApplicationStatusHistory(status=new_status))
+
+    db.commit()
+    db.refresh(application)
+    return application
+
+
+def delete_application(db: Session, application: Application) -> None:
+    db.delete(application.job)
+    db.commit()
 
 def to_read(application: Application) -> ApplicationRead:
     job = application.job
