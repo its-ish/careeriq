@@ -1,0 +1,121 @@
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.models import ApplicationStatus, ApplicationStatusHistory
+
+PAYLOAD = {"company_name": "Acme Corp", "job_title": "Backend Developer"}
+
+
+def make_headers(client, email="owner@example.com"):
+    client.post(
+        "/api/auth/register",
+        json={"full_name": "Test User", "email": email, "password": "StrongPass123"},
+    )
+    response = client.post(
+        "/api/auth/login", data={"username": email, "password": "StrongPass123"}
+    )
+    return {"Authorization": f"Bearer {response.json()['access_token']}"}
+
+
+def test_applications_require_login(client):
+    assert client.post("/api/applications", json=PAYLOAD).status_code == 401
+    assert client.get("/api/applications").status_code == 401
+
+
+def test_create_application_defaults_to_wishlist(client):
+    headers = make_headers(client)
+
+    response = client.post("/api/applications", json=PAYLOAD, headers=headers)
+
+    assert response.status_code == 201
+    body = response.json()
+    assert body["company_name"] == "Acme Corp"
+    assert body["job_title"] == "Backend Developer"
+    assert body["status"] == "Wishlist"
+
+
+def test_creating_application_records_status_history(client, test_engine):
+    headers = make_headers(client)
+
+    client.post(
+        "/api/applications", json={**PAYLOAD, "status": "Applied"}, headers=headers
+    )
+
+    with Session(test_engine) as db:
+        rows = db.scalars(select(ApplicationStatusHistory)).all()
+    assert len(rows) == 1
+    assert rows[0].status == ApplicationStatus.APPLIED
+
+
+def test_invalid_url_is_rejected(client):
+    headers = make_headers(client)
+
+    response = client.post(
+        "/api/applications",
+        json={**PAYLOAD, "posting_url": "javascript:alert(1)"},
+        headers=headers,
+    )
+
+    assert response.status_code == 422
+
+
+def test_blank_company_is_rejected(client):
+    headers = make_headers(client)
+
+    response = client.post(
+        "/api/applications", json={**PAYLOAD, "company_name": "   "}, headers=headers
+    )
+
+    assert response.status_code == 422
+
+
+def test_invalid_status_is_rejected(client):
+    headers = make_headers(client)
+
+    response = client.post(
+        "/api/applications", json={**PAYLOAD, "status": "Hired"}, headers=headers
+    )
+
+    assert response.status_code == 422
+
+
+def test_company_is_reused_ignoring_case(client):
+    headers = make_headers(client)
+    client.post("/api/applications", json=PAYLOAD, headers=headers)
+
+    response = client.post(
+        "/api/applications",
+        json={"company_name": "acme corp", "job_title": "Data Analyst"},
+        headers=headers,
+    )
+
+    assert response.json()["company_name"] == "Acme Corp"
+
+
+def test_user_only_sees_own_applications(client):
+    owner = make_headers(client, "owner@example.com")
+    other = make_headers(client, "other@example.com")
+    client.post("/api/applications", json=PAYLOAD, headers=owner)
+
+    assert len(client.get("/api/applications", headers=owner).json()) == 1
+    assert client.get("/api/applications", headers=other).json() == []
+
+
+def test_cannot_read_another_users_application(client):
+    owner = make_headers(client, "owner@example.com")
+    other = make_headers(client, "other@example.com")
+    created = client.post("/api/applications", json=PAYLOAD, headers=owner).json()
+
+    response = client.get(f"/api/applications/{created['id']}", headers=other)
+
+    assert response.status_code == 404
+
+
+def test_get_own_application(client):
+    headers = make_headers(client)
+    created = client.post("/api/applications", json=PAYLOAD, headers=headers).json()
+
+    response = client.get(f"/api/applications/{created['id']}", headers=headers)
+
+    assert response.status_code == 200
+    assert response.json()["id"] == created["id"]

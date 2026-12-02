@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 
 from app.core.config import get_settings
-from app.routers import auth
+from app.routers import applications, auth
 
 
 class HealthResponse(BaseModel):
@@ -14,6 +14,7 @@ settings = get_settings()
 
 app = FastAPI(title=settings.app_name, version="0.1.0")
 app.include_router(auth.router)
+app.include_router(applications.router)
 
 
 @app.get("/api/health", response_model=HealthResponse)
