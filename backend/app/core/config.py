@@ -16,6 +16,7 @@ class Settings(BaseSettings):
 
     app_name: str = "CareerIQ API"
     database_url: SecretStr
+    test_database_url: SecretStr | None = None
 
 
 @lru_cache
