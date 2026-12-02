@@ -1,8 +1,9 @@
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, contains_eager, joinedload
 
 from app.models import (
     Application,
+    ApplicationStatus,
     ApplicationStatusHistory,
     Company,
     Job,
@@ -57,13 +58,44 @@ def _owned_applications():
     )
 
 
-def list_applications(db: Session, user: User) -> list[Application]:
-    stmt = (
-        _owned_applications()
-        .where(Job.user_id == user.id)
-        .order_by(Application.id.desc())
+def _escape_like(value: str) -> str:
+    return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
+def list_applications(
+    db: Session,
+    user: User,
+    search: str | None = None,
+    status: ApplicationStatus | None = None,
+    limit: int = 20,
+    offset: int = 0,
+) -> tuple[list[Application], int]:
+    conditions = [Job.user_id == user.id]
+    if status is not None:
+        conditions.append(Application.status == status)
+
+    stmt = _owned_applications().where(*conditions)
+    count_stmt = (
+        select(func.count(Application.id))
+        .select_from(Application)
+        .join(Application.job)
+        .outerjoin(Job.company)
+        .where(*conditions)
     )
-    return list(db.scalars(stmt))
+
+    if search and search.strip():
+        pattern = f"%{_escape_like(search.strip())}%"
+        stmt = stmt.outerjoin(Company, Job.company_id == Company.id)
+        search_filter = or_(
+            Job.title.ilike(pattern, escape="\\"),
+            Company.name.ilike(pattern, escape="\\"),
+        )
+        stmt = stmt.where(search_filter)
+        count_stmt = count_stmt.where(search_filter)
+
+    total = db.scalar(count_stmt) or 0
+    stmt = stmt.order_by(Application.id.desc()).limit(limit).offset(offset)
+    return list(db.scalars(stmt).unique()), total
 
 
 def get_application(db: Session, user: User, application_id: int) -> Application | None:

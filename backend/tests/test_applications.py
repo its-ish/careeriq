@@ -97,8 +97,8 @@ def test_user_only_sees_own_applications(client):
     other = make_headers(client, "other@example.com")
     client.post("/api/applications", json=PAYLOAD, headers=owner)
 
-    assert len(client.get("/api/applications", headers=owner).json()) == 1
-    assert client.get("/api/applications", headers=other).json() == []
+    assert client.get("/api/applications", headers=owner).json()["total"] == 1
+    assert client.get("/api/applications", headers=other).json()["items"] == []
 
 
 def test_cannot_read_another_users_application(client):
@@ -216,3 +216,66 @@ def test_cannot_delete_another_users_application(client):
 
     assert client.delete(url, headers=other).status_code == 404
     assert client.get(url, headers=owner).status_code == 200
+
+
+def test_filter_by_status(client):
+    headers = make_headers(client)
+    create_one(client, headers, status="Applied")
+    create_one(client, headers, company_name="Beta", status="Rejected")
+
+    body = client.get("/api/applications?status=Applied", headers=headers).json()
+
+    assert body["total"] == 1
+    assert body["items"][0]["status"] == "Applied"
+
+
+def test_search_matches_company_or_title_ignoring_case(client):
+    headers = make_headers(client)
+    create_one(client, headers, company_name="Zoho", job_title="Python Developer")
+    create_one(client, headers, company_name="Beta", job_title="Tester")
+
+    by_company = client.get("/api/applications?search=zoho", headers=headers).json()
+    by_title = client.get("/api/applications?search=PYTHON", headers=headers).json()
+
+    assert by_company["total"] == 1
+    assert by_title["total"] == 1
+    assert client.get("/api/applications?search=nothing", headers=headers).json()["total"] == 0
+
+
+def test_percent_sign_is_searched_literally(client):
+    headers = make_headers(client)
+    create_one(client, headers)
+
+    body = client.get("/api/applications?search=%25", headers=headers).json()
+
+    assert body["total"] == 0
+
+
+def test_pagination(client):
+    headers = make_headers(client)
+    for number in range(5):
+        create_one(client, headers, job_title=f"Role {number}")
+
+    first = client.get("/api/applications?limit=2&offset=0", headers=headers).json()
+    last = client.get("/api/applications?limit=2&offset=4", headers=headers).json()
+
+    assert first["total"] == 5
+    assert len(first["items"]) == 2
+    assert len(last["items"]) == 1
+
+
+def test_invalid_pagination_is_rejected(client):
+    headers = make_headers(client)
+
+    assert client.get("/api/applications?limit=0", headers=headers).status_code == 422
+    assert client.get("/api/applications?limit=1000", headers=headers).status_code == 422
+
+
+def test_search_does_not_leak_other_users_data(client):
+    owner = make_headers(client, "owner@example.com")
+    other = make_headers(client, "other@example.com")
+    create_one(client, owner, company_name="Secret Corp")
+
+    body = client.get("/api/applications?search=secret", headers=other).json()
+
+    assert body["total"] == 0

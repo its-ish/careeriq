@@ -1,12 +1,18 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.core.deps import CurrentUser
 from app.db.session import get_db
-from app.schemas.application import ApplicationCreate, ApplicationRead, ApplicationUpdate
 from app.services import application as service
+from app.models import ApplicationStatus
+from app.schemas.application import (
+    ApplicationCreate,
+    ApplicationPage,
+    ApplicationRead,
+    ApplicationUpdate,
+)
 
 router = APIRouter(prefix="/api/applications", tags=["applications"])
 
@@ -19,9 +25,24 @@ def create_application(data: ApplicationCreate, db: DbSession, current_user: Cur
     return service.to_read(application)
 
 
-@router.get("", response_model=list[ApplicationRead])
-def list_applications(db: DbSession, current_user: CurrentUser):
-    return [service.to_read(a) for a in service.list_applications(db, current_user)]
+@router.get("", response_model=ApplicationPage)
+def list_applications(
+    db: DbSession,
+    current_user: CurrentUser,
+    search: Annotated[str | None, Query(max_length=100)] = None,
+    status_filter: Annotated[ApplicationStatus | None, Query(alias="status")] = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    offset: Annotated[int, Query(ge=0)] = 0,
+):
+    rows, total = service.list_applications(
+        db, current_user, search, status_filter, limit, offset
+    )
+    return ApplicationPage(
+        items=[service.to_read(row) for row in rows],
+        total=total,
+        limit=limit,
+        offset=offset,
+    )
 
 
 @router.get("/{application_id}", response_model=ApplicationRead)

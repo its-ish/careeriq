@@ -84,3 +84,10 @@ class ApplicationRead(BaseModel):
     applied_date: date | None
     notes: str | None
     created_at: datetime
+
+
+class ApplicationPage(BaseModel):
+    items: list[ApplicationRead]
+    total: int
+    limit: int
+    offset: int
