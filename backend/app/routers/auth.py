@@ -1,18 +1,22 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.core.security import hash_password
+from app.core.security import create_access_token, hash_password, verify_password
 from app.db.session import get_db
 from app.models import User
+from app.schemas.auth import Token
 from app.schemas.user import UserCreate, UserRead
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
 DbSession = Annotated[Session, Depends(get_db)]
+
+DUMMY_HASH = hash_password("dummy-password-for-timing")
 
 
 @router.post("/register", response_model=UserRead, status_code=status.HTTP_201_CREATED)
@@ -34,3 +38,19 @@ def register(data: UserCreate, db: DbSession):
         raise HTTPException(status.HTTP_409_CONFLICT, "Email already registered")
     db.refresh(user)
     return user
+
+
+@router.post("/login", response_model=Token)
+def login(form: Annotated[OAuth2PasswordRequestForm, Depends()], db: DbSession):
+    user = db.scalar(select(User).where(User.email == form.username.lower()))
+    stored_hash = user.password_hash if user else DUMMY_HASH
+    password_ok = verify_password(form.password, stored_hash)
+
+    if not user or not password_ok:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect email or password",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    return Token(access_token=create_access_token(user.id))

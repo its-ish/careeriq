@@ -17,6 +17,9 @@ class Settings(BaseSettings):
     app_name: str = "CareerIQ API"
     database_url: SecretStr
     test_database_url: SecretStr | None = None
+    jwt_secret_key: SecretStr
+    jwt_algorithm: str = "HS256"
+    access_token_expire_minutes: int = 60
 
 
 @lru_cache
