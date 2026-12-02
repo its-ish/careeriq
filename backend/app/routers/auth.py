@@ -6,11 +6,13 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+
 from app.core.security import create_access_token, hash_password, verify_password
 from app.db.session import get_db
 from app.models import User
 from app.schemas.auth import Token
 from app.schemas.user import UserCreate, UserRead
+from app.core.deps import CurrentUser
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -54,3 +56,8 @@ def login(form: Annotated[OAuth2PasswordRequestForm, Depends()], db: DbSession):
         )
 
     return Token(access_token=create_access_token(user.id))
+
+
+@router.get("/me", response_model=UserRead)
+def read_me(current_user: CurrentUser):
+    return current_user
