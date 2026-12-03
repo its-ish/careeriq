@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { ProtectedRoute } from './auth/ProtectedRoute'
 import AppLayout from './components/AppLayout'
 import ApplicationsPage from './pages/ApplicationsPage'
+import { AddApplicationPage, EditApplicationPage } from './pages/ApplicationFormPages'
 import DashboardPage from './pages/DashboardPage'
 import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
@@ -18,6 +19,8 @@ function App() {
         <Route element={<AppLayout />}>
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/applications" element={<ApplicationsPage />} />
+          <Route path="/applications/new" element={<AddApplicationPage />} />
+          <Route path="/applications/:id/edit" element={<EditApplicationPage />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

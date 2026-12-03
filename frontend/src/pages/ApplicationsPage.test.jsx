@@ -1,6 +1,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { MemoryRouter } from 'react-router-dom'
 
 import { apiRequest } from '../api/client'
 import { useAuth } from '../auth/useAuth'
@@ -30,7 +31,11 @@ beforeEach(() => {
 describe('ApplicationsPage', () => {
   it('lists the applications returned by the API', async () => {
     apiRequest.mockResolvedValue(pageOf([ITEM]))
-    render(<ApplicationsPage />)
+    render(
+  <MemoryRouter>
+    <ApplicationsPage />
+  </MemoryRouter>,
+    )
 
     const list = await screen.findByRole('list', { name: 'Applications' })
 
@@ -41,21 +46,33 @@ describe('ApplicationsPage', () => {
 
   it('shows a friendly message when nothing matches', async () => {
     apiRequest.mockResolvedValue(pageOf([]))
-    render(<ApplicationsPage />)
+    render(
+  <MemoryRouter>
+    <ApplicationsPage />
+  </MemoryRouter>,
+    )
 
     expect(await screen.findByText('No applications found.')).toBeInTheDocument()
   })
 
   it('shows the error when loading fails', async () => {
     apiRequest.mockRejectedValue(new Error('Cannot reach the server.'))
-    render(<ApplicationsPage />)
+    render(
+  <MemoryRouter>
+    <ApplicationsPage />
+  </MemoryRouter>,
+    )
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Cannot reach the server.')
   })
 
   it('requests the chosen status', async () => {
     apiRequest.mockResolvedValue(pageOf([ITEM]))
-    render(<ApplicationsPage />)
+    render(
+  <MemoryRouter>
+    <ApplicationsPage />
+  </MemoryRouter>,
+    )
     await screen.findByRole('list', { name: 'Applications' })
     const user = userEvent.setup()
 
@@ -70,7 +87,11 @@ describe('ApplicationsPage', () => {
 
   it('searches when the form is submitted', async () => {
     apiRequest.mockResolvedValue(pageOf([ITEM]))
-    render(<ApplicationsPage />)
+    render(
+  <MemoryRouter>
+    <ApplicationsPage />
+  </MemoryRouter>,
+    )
     await screen.findByRole('list', { name: 'Applications' })
     const user = userEvent.setup()
 
@@ -84,7 +105,11 @@ describe('ApplicationsPage', () => {
 
   it('moves to the next page', async () => {
     apiRequest.mockResolvedValue(pageOf([ITEM], 25))
-    render(<ApplicationsPage />)
+    render(
+  <MemoryRouter>
+    <ApplicationsPage />
+  </MemoryRouter>,
+    )
     await screen.findByRole('list', { name: 'Applications' })
     const user = userEvent.setup()
 
