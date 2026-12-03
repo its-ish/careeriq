@@ -4,7 +4,8 @@ import pymupdf
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import Resume, User
+from app.models import Resume, Skill, User
+from app.services.skills import extract_skills
 
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024
 MAX_PAGES = 20
@@ -62,12 +63,33 @@ def extract_text(data: bytes) -> str:
     return text[:MAX_TEXT_CHARS]
 
 
+def get_or_create_skills(db: Session, extracted) -> list[Skill]:
+    names = [skill.name for skill in extracted]
+    if not names:
+        return []
+    existing = {
+        skill.name: skill
+        for skill in db.scalars(select(Skill).where(Skill.name.in_(names)))
+    }
+    skills = []
+    for item in extracted:
+        skill = existing.get(item.name)
+        if skill is None:
+            skill = Skill(name=item.name, category=item.category)
+            db.add(skill)
+            existing[item.name] = skill
+        skills.append(skill)
+    return skills
+
+
 def create_resume(db: Session, user: User, file_name: str | None, data: bytes) -> Resume:
+    text = extract_text(data)
     resume = Resume(
         user_id=user.id,
         file_name=safe_file_name(file_name),
-        extracted_text=extract_text(data),
+        extracted_text=text,
     )
+    resume.skills = get_or_create_skills(db, extract_skills(text))
     db.add(resume)
     db.commit()
     db.refresh(resume)

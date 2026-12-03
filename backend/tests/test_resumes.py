@@ -98,3 +98,42 @@ def test_user_only_sees_own_resumes(client):
     assert len(client.get("/api/resumes", headers=owner).json()) == 1
     assert client.get("/api/resumes", headers=other).json() == []
     assert client.get(f"/api/resumes/{created['id']}", headers=other).status_code == 404
+
+
+SKILLS_TEXT = (
+    "Software engineer with five years of experience building services with "
+    "Python, FastAPI and PostgreSQL. Deployed with Docker on AWS."
+)
+
+
+def test_skills_are_extracted_and_returned(client):
+    headers = make_headers(client)
+
+    response = upload(client, headers, make_pdf(SKILLS_TEXT))
+
+    names = {skill["name"] for skill in response.json()["skills"]}
+    assert {"Python", "FastAPI", "PostgreSQL", "Docker", "AWS"} <= names
+
+
+def test_skill_rows_are_shared_between_resumes(client, test_engine):
+    from sqlalchemy import func, select
+    from sqlalchemy.orm import Session
+
+    from app.models import Skill
+
+    headers = make_headers(client)
+    upload(client, headers, make_pdf(SKILLS_TEXT))
+    upload(client, headers, make_pdf(SKILLS_TEXT))
+
+    with Session(test_engine) as db:
+        count = db.scalar(select(func.count(Skill.id)).where(Skill.name == "Python"))
+    assert count == 1
+
+
+def test_skills_are_part_of_the_resume_detail(client):
+    headers = make_headers(client)
+    created = upload(client, headers, make_pdf(SKILLS_TEXT)).json()
+
+    detail = client.get(f"/api/resumes/{created['id']}", headers=headers).json()
+
+    assert "Python" in {skill["name"] for skill in detail["skills"]}

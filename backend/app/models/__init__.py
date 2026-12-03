@@ -6,6 +6,7 @@ from app.models.application import (
 from app.models.company import Company
 from app.models.job import Job
 from app.models.resume import Resume
+from app.models.skill import Skill, resume_skills
 from app.models.user import User
 
 __all__ = [
@@ -15,5 +16,7 @@ __all__ = [
     "Company",
     "Job",
     "Resume",
+    "Skill",
     "User",
+    "resume_skills",
 ]
