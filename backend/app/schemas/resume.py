@@ -20,4 +20,6 @@ class ResumeSummary(BaseModel):
 
 class ResumeRead(ResumeSummary):
     extracted_text: str
+    education: str | None
+    experience: str | None
     skills: list[SkillRead]

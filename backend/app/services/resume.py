@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.models import Resume, Skill, User
 from app.services.skills import extract_skills
+from app.services.resume_sections import extract_sections
 
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024
 MAX_PAGES = 20
@@ -84,10 +85,13 @@ def get_or_create_skills(db: Session, extracted) -> list[Skill]:
 
 def create_resume(db: Session, user: User, file_name: str | None, data: bytes) -> Resume:
     text = extract_text(data)
+    sections = extract_sections(text)
     resume = Resume(
         user_id=user.id,
         file_name=safe_file_name(file_name),
         extracted_text=text,
+        education=sections["education"],
+        experience=sections["experience"],
     )
     resume.skills = get_or_create_skills(db, extract_skills(text))
     db.add(resume)

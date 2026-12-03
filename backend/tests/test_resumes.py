@@ -137,3 +137,16 @@ def test_skills_are_part_of_the_resume_detail(client):
     detail = client.get(f"/api/resumes/{created['id']}", headers=headers).json()
 
     assert "Python" in {skill["name"] for skill in detail["skills"]}
+
+
+def test_education_is_saved_from_a_section(client):
+    headers = make_headers(client)
+    text = (
+        "Jane Doe\nEducation\nB.Tech in Computer Science, Anna University, 2024\n"
+        "Skills\nPython, FastAPI, SQL and Docker for building web services.\n"
+    )
+
+    body = upload(client, headers, make_pdf(text)).json()
+
+    assert "Anna University" in body["education"]
+    assert body["experience"] is None
