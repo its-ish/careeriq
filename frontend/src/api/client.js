@@ -38,7 +38,7 @@ function errorMessage(detail) {
   return 'Something went wrong. Please try again.'
 }
 
-export async function apiRequest(path, { method = 'GET', json, form } = {}) {
+export async function apiRequest(path, { method = 'GET', json, form, formData } = {}) {
   const headers = {}
   const token = getToken()
   if (token) headers.Authorization = `Bearer ${token}`
@@ -49,6 +49,8 @@ export async function apiRequest(path, { method = 'GET', json, form } = {}) {
     body = JSON.stringify(json)
   } else if (form) {
     body = new URLSearchParams(form)
+  } else if (formData) {
+    body = formData
   }
 
   let response

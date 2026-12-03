@@ -16,12 +16,15 @@ export default function AppLayout() {
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 p-4">
           <span className="text-xl font-bold text-indigo-700">CareerIQ</span>
-          <nav className="flex items-center gap-2">
+          <nav className="flex flex-wrap items-center gap-2">
             <NavLink to="/dashboard" className={linkClass}>
               Dashboard
             </NavLink>
             <NavLink to="/applications" className={linkClass}>
               Applications
+            </NavLink>
+            <NavLink to="/resumes" className={linkClass}>
+              Resumes
             </NavLink>
             <button
               type="button"

@@ -58,4 +58,16 @@ describe('apiRequest', () => {
 
     expect(await apiRequest('/x', { method: 'DELETE' })).toBeNull()
   })
+
+  it('lets the browser set the content type for file uploads', async () => {
+    const fetchMock = mockFetch(201, { id: 1 })
+    const formData = new FormData()
+    formData.append('file', new Blob(['x']), 'a.pdf')
+
+    await apiRequest('/api/resumes', { method: 'POST', formData })
+
+    const options = fetchMock.mock.calls[0][1]
+    expect(options.body).toBe(formData)
+    expect(options.headers['Content-Type']).toBeUndefined()
+  })
 })
