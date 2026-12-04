@@ -26,6 +26,9 @@ export default function AppLayout() {
             <NavLink to="/resumes" className={linkClass}>
               Resumes
             </NavLink>
+            <NavLink to="/analyze" className={linkClass}>
+              Analyze job
+            </NavLink>
             <button
               type="button"
               onClick={logout}

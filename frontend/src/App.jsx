@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 
 import { ProtectedRoute } from './auth/ProtectedRoute'
 import AppLayout from './components/AppLayout'
+import AnalyzeJobPage from './pages/AnalyzeJobPage'
 import ApplicationsPage from './pages/ApplicationsPage'
 import { AddApplicationPage, EditApplicationPage } from './pages/ApplicationFormPages'
 import DashboardPage from './pages/DashboardPage'
@@ -23,6 +24,7 @@ function App() {
           <Route path="/applications/new" element={<AddApplicationPage />} />
           <Route path="/applications/:id/edit" element={<EditApplicationPage />} />
           <Route path="/resumes" element={<ResumesPage />} />
+          <Route path="/analyze" element={<AnalyzeJobPage />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
