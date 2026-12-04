@@ -5,6 +5,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
 from app.models.company import Company
+from app.models.job_skill import JobSkill
 
 
 class Job(Base):
@@ -30,4 +31,7 @@ class Job(Base):
     company: Mapped[Company | None] = relationship()
     application: Mapped["Application | None"] = relationship(
         back_populates="job", cascade="all, delete-orphan", uselist=False
+    )
+    job_skills: Mapped[list[JobSkill]] = relationship(
+        cascade="all, delete-orphan", lazy="selectin"
     )
