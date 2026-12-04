@@ -108,3 +108,8 @@ def list_resumes(db: Session, user: User) -> list[Resume]:
 def get_resume(db: Session, user: User, resume_id: int) -> Resume | None:
     stmt = select(Resume).where(Resume.id == resume_id, Resume.user_id == user.id)
     return db.scalar(stmt)
+
+
+def delete_resume(db: Session, resume: Resume) -> None:
+    db.delete(resume)
+    db.commit()

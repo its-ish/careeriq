@@ -160,6 +160,18 @@ export default function ResumesPage() {
     }
   }
 
+  async function removeResume(item) {
+    if (!window.confirm(`Delete "${item.file_name}"?`)) return
+    setError('')
+    try {
+      await apiRequest(`/api/resumes/${item.id}`, { method: 'DELETE' })
+      if (selected && selected.id === item.id) setSelected(null)
+      setRefreshKey((key) => key + 1)
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
   return (
     <section>
       <h2 className="text-xl font-semibold text-slate-900">Resumes</h2>
@@ -215,13 +227,22 @@ export default function ResumesPage() {
                   {new Date(item.uploaded_at).toLocaleDateString()}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => openResume(item.id)}
-                className="text-sm font-medium text-indigo-700"
-              >
-                View
-              </button>
+              <div className="flex gap-4">
+                <button
+                  type="button"
+                  onClick={() => openResume(item.id)}
+                  className="text-sm font-medium text-indigo-700"
+                >
+                  View
+                </button>
+                <button
+                  type="button"
+                  onClick={() => removeResume(item)}
+                  className="text-sm font-medium text-red-700"
+                >
+                  Delete
+                </button>
+              </div>
             </li>
           ))}
         </ul>

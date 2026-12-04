@@ -57,6 +57,20 @@ describe('ResumesPage', () => {
     expect(await screen.findByText('No resumes uploaded yet.')).toBeInTheDocument()
   })
 
+
+  it('deletes a resume after confirmation', async () => {
+    mockApi({ list: [{ id: 1, file_name: 'jane.pdf', uploaded_at: '2026-12-03T12:00:00Z' }] })
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    render(<ResumesPage />)
+    await screen.findByRole('list', { name: 'Uploaded resumes' })
+    const user = userEvent.setup()
+
+    await user.click(screen.getByRole('button', { name: 'Delete' }))
+
+    expect(apiRequest).toHaveBeenCalledWith('/api/resumes/1', { method: 'DELETE' })
+  })
+  
+
   it('uploads a PDF and shows skills grouped by category', async () => {
     mockApi()
     render(<ResumesPage />)

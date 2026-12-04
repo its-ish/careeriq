@@ -150,3 +150,29 @@ def test_education_is_saved_from_a_section(client):
 
     assert "Anna University" in body["education"]
     assert body["experience"] is None
+
+
+def test_delete_removes_resume_but_keeps_shared_skills(client, test_engine):
+    from sqlalchemy import func, select
+    from sqlalchemy.orm import Session
+
+    from app.models import Skill
+
+    headers = make_headers(client)
+    created = upload(client, headers, make_pdf(SKILLS_TEXT)).json()
+    url = f"/api/resumes/{created['id']}"
+
+    assert client.delete(url, headers=headers).status_code == 204
+    assert client.get(url, headers=headers).status_code == 404
+    with Session(test_engine) as db:
+        assert db.scalar(select(func.count(Skill.id))) > 0
+
+
+def test_cannot_delete_another_users_resume(client):
+    owner = make_headers(client, "owner@example.com")
+    other = make_headers(client, "other@example.com")
+    created = upload(client, owner, make_pdf()).json()
+    url = f"/api/resumes/{created['id']}"
+
+    assert client.delete(url, headers=other).status_code == 404
+    assert client.get(url, headers=owner).status_code == 200

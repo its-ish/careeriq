@@ -51,3 +51,11 @@ def read_resume(resume_id: int, db: DbSession, current_user: CurrentUser):
     if resume is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Resume not found")
     return resume
+
+
+@router.delete("/{resume_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_resume(resume_id: int, db: DbSession, current_user: CurrentUser):
+    resume = service.get_resume(db, current_user, resume_id)
+    if resume is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Resume not found")
+    service.delete_resume(db, resume)
