@@ -9,6 +9,7 @@ from app.models.job_skill import JobSkill
 from app.models.match_record import MatchRecord
 from app.models.resume import Resume
 from app.models.skill import Skill, resume_skills
+from app.models.skill_recommendation import SkillRecommendation
 from app.models.user import User
 
 __all__ = [
@@ -21,6 +22,7 @@ __all__ = [
     "MatchRecord",
     "Resume",
     "Skill",
+    "SkillRecommendation",
     "User",
     "resume_skills",
 ]
