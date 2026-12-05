@@ -79,6 +79,22 @@ describe('MatchPage', () => {
     })
   })
 
+
+  it('links the report to its skill gap page', async () => {
+    mockApi()
+    const user = await renderPage()
+    await chooseBoth(user)
+
+    await user.click(screen.getByRole('button', { name: 'Compare' }))
+
+    const link = await screen.findByRole('link', {
+      name: 'View skill gap and improvement plan',
+    })
+    expect(link).toHaveAttribute('href', '/gap/1')
+  })
+
+
+  
   it('shows similarity and coverage as separate measures', async () => {
     mockApi()
     const user = await renderPage()

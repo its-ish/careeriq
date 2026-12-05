@@ -6,6 +6,7 @@ import AnalyzeJobPage from './pages/AnalyzeJobPage'
 import ApplicationsPage from './pages/ApplicationsPage'
 import { AddApplicationPage, EditApplicationPage } from './pages/ApplicationFormPages'
 import DashboardPage from './pages/DashboardPage'
+import GapPage from './pages/GapPage'
 import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
 import MatchPage from './pages/MatchPage'
@@ -27,6 +28,7 @@ function App() {
           <Route path="/resumes" element={<ResumesPage />} />
           <Route path="/analyze" element={<AnalyzeJobPage />} />
           <Route path="/match" element={<MatchPage />} />
+          <Route path="/gap/:matchId" element={<GapPage />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

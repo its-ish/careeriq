@@ -104,7 +104,14 @@ function Report({ report }) {
         </ul>
       )}
 
-      <p className="mt-6 text-xs text-slate-500">{report.notice}</p>
+      <Link
+        to={`/gap/${report.id}`}
+        className="mt-6 inline-block rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+      >
+        View skill gap and improvement plan
+      </Link>
+
+      <p className="mt-4 text-xs text-slate-500">{report.notice}</p>
     </article>
   )
 }
