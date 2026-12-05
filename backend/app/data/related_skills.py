@@ -1,0 +1,16 @@
+RELATED_GROUPS = [
+    ("Relational databases", ["PostgreSQL", "MySQL", "SQL Server", "SQLite", "SQL"]),
+    ("NoSQL stores", ["MongoDB", "Redis"]),
+    ("Cloud platforms", ["AWS", "Azure", "Google Cloud"]),
+    ("Frontend frameworks", ["React", "Angular", "Vue.js"]),
+    ("JavaScript family", ["JavaScript", "TypeScript", "Node.js"]),
+    ("Python web frameworks", ["FastAPI", "Django", "Flask"]),
+    ("Containers", ["Docker", "Kubernetes"]),
+    ("Testing frameworks", ["Pytest", "JUnit"]),
+    ("Dashboard tools", ["Power BI", "Tableau", "Excel"]),
+    ("Machine learning libraries", ["Scikit-learn", "TensorFlow", "PyTorch"]),
+    ("Automation pipelines", ["CI/CD", "GitHub Actions", "Jenkins"]),
+    ("Object-oriented languages", ["Java", "Kotlin", "C#"]),
+    ("Data pipelines", ["Azure Data Factory", "Apache Spark", "ETL", "Data Warehousing"]),
+    ("Agile methods", ["Agile", "Scrum"]),
+]
