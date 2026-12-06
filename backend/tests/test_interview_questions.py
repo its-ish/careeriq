@@ -116,3 +116,10 @@ def test_categories_and_difficulties_are_valid():
 
     assert {question.category for question in questions} <= {"technical", "resume", "hr"}
     assert {question.difficulty for question in questions} <= {"easy", "medium", "hard"}
+
+
+def test_no_resume_means_no_resume_questions():
+    questions = generate_questions([skill("Docker")], None)
+
+    assert of(questions, "resume") == []
+    assert of(questions, "technical") != []

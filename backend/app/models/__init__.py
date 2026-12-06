@@ -4,6 +4,7 @@ from app.models.application import (
     ApplicationStatusHistory,
 )
 from app.models.company import Company
+from app.models.interview_question import InterviewQuestion
 from app.models.job import Job
 from app.models.job_skill import JobSkill
 from app.models.match_record import MatchRecord
@@ -17,6 +18,7 @@ __all__ = [
     "ApplicationStatus",
     "ApplicationStatusHistory",
     "Company",
+    "InterviewQuestion",
     "Job",
     "JobSkill",
     "MatchRecord",

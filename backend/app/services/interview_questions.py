@@ -24,7 +24,7 @@ def _by_difficulty(entries):
     return sorted(entries, key=lambda entry: DIFFICULTY_ORDER[entry[0]])
 
 
-def generate_questions(job_skills, resume_skills: set[str]) -> list[Question]:
+def generate_questions(job_skills, resume_skills: set[str] | None) -> list[Question]:
     ordered = sorted(job_skills, key=lambda skill: (not skill.is_required, skill.name))
     technical: list[Question] = []
     resume: list[Question] = []
@@ -38,6 +38,8 @@ def generate_questions(job_skills, resume_skills: set[str]) -> list[Question]:
         for level, text in _by_difficulty(entries):
             technical.append(Question(text, "technical", level, skill.name, source))
 
+        if resume_skills is None:
+            continue
         if skill.name in resume_skills:
             for level, text in RESUME_TEMPLATES:
                 resume.append(
