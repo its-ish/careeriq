@@ -66,6 +66,17 @@ describe('GapPage', () => {
     expect(apiRequest).toHaveBeenCalledWith('/api/matches/5/gap')
   })
 
+
+  it('links to the learning roadmap', async () => {
+    apiRequest.mockResolvedValue(GAP)
+    renderPage()
+
+    const link = await screen.findByRole('link', { name: 'View learning roadmap' })
+
+    expect(link).toHaveAttribute('href', '/roadmap/5')
+  })
+
+  
   it('shows the plan in order with priorities', async () => {
     apiRequest.mockResolvedValue(GAP)
     renderPage()

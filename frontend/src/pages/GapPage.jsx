@@ -117,7 +117,14 @@ export default function GapPage() {
           />
           <GapGroup title="Missing skills" items={gap.missing} tone="bg-red-50 text-red-900" />
 
-          <p className="mt-6 text-xs text-slate-500">{gap.notice}</p>
+          <Link
+            to={`/roadmap/${matchId}`}
+            className="mt-6 inline-block rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+          >
+            View learning roadmap
+          </Link>
+
+          <p className="mt-4 text-xs text-slate-500">{gap.notice}</p>
         </article>
       )}
     </section>

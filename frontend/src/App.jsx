@@ -12,6 +12,7 @@ import LoginPage from './pages/LoginPage'
 import MatchPage from './pages/MatchPage'
 import RegisterPage from './pages/RegisterPage'
 import ResumesPage from './pages/ResumesPage'
+import RoadmapPage from './pages/RoadmapPage'
 
 function App() {
   return (
@@ -29,6 +30,7 @@ function App() {
           <Route path="/analyze" element={<AnalyzeJobPage />} />
           <Route path="/match" element={<MatchPage />} />
           <Route path="/gap/:matchId" element={<GapPage />} />
+          <Route path="/roadmap/:matchId" element={<RoadmapPage />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
