@@ -37,6 +37,9 @@ export default function AppLayout() {
               onClick={logout}
               className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
             >
+            <NavLink to="/interview" className={linkClass}>
+              Interview
+            </NavLink>
               Log out
             </button>
           </nav>
