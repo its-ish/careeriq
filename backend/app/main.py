@@ -4,6 +4,7 @@ from pydantic import BaseModel
 
 from app.core.config import get_settings
 from app.routers import (
+    analytics,
     applications,
     auth,
     interview,
@@ -39,6 +40,7 @@ app.include_router(matches.router)
 app.include_router(roadmap.router)
 app.include_router(interview.router)
 app.include_router(interview_schedule.router)
+app.include_router(analytics.router)
 
 
 @app.get("/api/health", response_model=HealthResponse)
