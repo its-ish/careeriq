@@ -6,13 +6,19 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-
+from app.core.deps import CurrentUser
 from app.core.security import create_access_token, hash_password, verify_password
 from app.db.session import get_db
 from app.models import User
 from app.schemas.auth import Token
-from app.schemas.user import UserCreate, UserRead
-from app.core.deps import CurrentUser
+from app.schemas.user import (
+    AccountDelete,
+    PasswordChange,
+    UserCreate,
+    UserRead,
+    UserUpdate,
+)
+from app.services import accounts
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -61,3 +67,24 @@ def login(form: Annotated[OAuth2PasswordRequestForm, Depends()], db: DbSession):
 @router.get("/me", response_model=UserRead)
 def read_me(current_user: CurrentUser):
     return current_user
+
+
+@router.patch("/me", response_model=UserRead)
+def update_me(data: UserUpdate, db: DbSession, current_user: CurrentUser):
+    return accounts.update_profile(db, current_user, data.full_name)
+
+
+@router.post("/change-password", status_code=status.HTTP_204_NO_CONTENT)
+def change_password(data: PasswordChange, db: DbSession, current_user: CurrentUser):
+    try:
+        accounts.change_password(db, current_user, data.current_password, data.new_password)
+    except accounts.AccountError as error:
+        raise HTTPException(error.status_code, error.message)
+
+
+@router.post("/delete-account", status_code=status.HTTP_204_NO_CONTENT)
+def delete_account(data: AccountDelete, db: DbSession, current_user: CurrentUser):
+    try:
+        accounts.delete_account(db, current_user, data.password)
+    except accounts.AccountError as error:
+        raise HTTPException(error.status_code, error.message)
