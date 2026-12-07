@@ -3,7 +3,16 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from app.core.config import get_settings
-from app.routers import applications, auth, interview, jobs, matches, resumes, roadmap
+from app.routers import (
+    applications,
+    auth,
+    interview,
+    interview_schedule,
+    jobs,
+    matches,
+    resumes,
+    roadmap,
+)
 
 
 class HealthResponse(BaseModel):
@@ -29,6 +38,7 @@ app.include_router(jobs.router)
 app.include_router(matches.router)
 app.include_router(roadmap.router)
 app.include_router(interview.router)
+app.include_router(interview_schedule.router)
 
 
 @app.get("/api/health", response_model=HealthResponse)
