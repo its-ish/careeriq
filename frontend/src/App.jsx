@@ -1,3 +1,4 @@
+import { lazy } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 
 import { ProtectedRoute } from './auth/ProtectedRoute'
@@ -5,7 +6,6 @@ import AppLayout from './components/AppLayout'
 import AnalyzeJobPage from './pages/AnalyzeJobPage'
 import ApplicationsPage from './pages/ApplicationsPage'
 import { AddApplicationPage, EditApplicationPage } from './pages/ApplicationFormPages'
-import DashboardPage from './pages/DashboardPage'
 import GapPage from './pages/GapPage'
 import HomePage from './pages/HomePage'
 import InterviewPage from './pages/InterviewPage'
@@ -15,6 +15,8 @@ import ProfilePage from './pages/ProfilePage'
 import RegisterPage from './pages/RegisterPage'
 import ResumesPage from './pages/ResumesPage'
 import RoadmapPage from './pages/RoadmapPage'
+
+const DashboardPage = lazy(() => import('./pages/DashboardPage'))
 
 function App() {
   return (
