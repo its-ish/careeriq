@@ -11,6 +11,7 @@ import HomePage from './pages/HomePage'
 import InterviewPage from './pages/InterviewPage'
 import LoginPage from './pages/LoginPage'
 import MatchPage from './pages/MatchPage'
+import ProfilePage from './pages/ProfilePage'
 import RegisterPage from './pages/RegisterPage'
 import ResumesPage from './pages/ResumesPage'
 import RoadmapPage from './pages/RoadmapPage'
@@ -33,6 +34,7 @@ function App() {
           <Route path="/gap/:matchId" element={<GapPage />} />
           <Route path="/roadmap/:matchId" element={<RoadmapPage />} />
           <Route path="/interview" element={<InterviewPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
