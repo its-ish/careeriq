@@ -4,6 +4,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
 import app.models  # noqa: F401
+from app.core import rate_limit
 from app.core.config import get_settings
 from app.db.base import Base
 from app.db.session import get_db
@@ -25,6 +26,13 @@ def clean_database(test_engine):
     Base.metadata.drop_all(test_engine)
     Base.metadata.create_all(test_engine)
     yield
+
+
+@pytest.fixture(autouse=True)
+def reset_rate_limits():
+    rate_limit.clear_all()
+    yield
+    rate_limit.clear_all()
 
 
 @pytest.fixture

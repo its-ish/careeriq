@@ -3,6 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
+from app.core import rate_limit
 from app.core.deps import CurrentUser
 from app.db.session import get_db
 from app.schemas.gap import GapItemRead, GapRead, PlanStepRead
@@ -17,6 +18,7 @@ DbSession = Annotated[Session, Depends(get_db)]
 
 @router.post("", response_model=MatchRead, status_code=status.HTTP_201_CREATED)
 def create_match(data: MatchRequest, db: DbSession, current_user: CurrentUser):
+    rate_limit.enforce(rate_limit.match_user, f"user:{current_user.id}", "comparisons")
     try:
         record = service.create_match(db, current_user, data.resume_id, data.job_id)
     except service.MatchError as error:

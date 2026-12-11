@@ -1,5 +1,7 @@
 from sqlalchemy.orm import Session
 
+from app.core import rate_limit
+from app.core.rate_limit import RateLimited
 from app.core.security import hash_password, verify_password
 from app.models import User
 
@@ -11,6 +13,17 @@ class AccountError(Exception):
         self.message = message
 
 
+def _check_password(user: User, supplied: str, message: str) -> None:
+    key = f"user:{user.id}"
+    wait = rate_limit.account_password.retry_after(key)
+    if wait:
+        raise RateLimited(wait)
+    if not verify_password(supplied, user.password_hash):
+        rate_limit.account_password.record_failure(key)
+        raise AccountError(400, message)
+    rate_limit.account_password.reset(key)
+
+
 def update_profile(db: Session, user: User, full_name: str) -> User:
     user.full_name = full_name
     db.commit()
@@ -19,8 +32,7 @@ def update_profile(db: Session, user: User, full_name: str) -> User:
 
 
 def change_password(db: Session, user: User, current: str, new: str) -> None:
-    if not verify_password(current, user.password_hash):
-        raise AccountError(400, "Current password is incorrect")
+    _check_password(user, current, "Current password is incorrect")
     if verify_password(new, user.password_hash):
         raise AccountError(400, "New password must be different from the current one")
     user.password_hash = hash_password(new)
@@ -28,7 +40,6 @@ def change_password(db: Session, user: User, current: str, new: str) -> None:
 
 
 def delete_account(db: Session, user: User, password: str) -> None:
-    if not verify_password(password, user.password_hash):
-        raise AccountError(400, "Password is incorrect")
+    _check_password(user, password, "Password is incorrect")
     db.delete(user)
     db.commit()

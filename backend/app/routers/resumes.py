@@ -3,6 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 from sqlalchemy.orm import Session
 
+from app.core import rate_limit
 from app.core.deps import CurrentUser
 from app.db.session import get_db
 from app.schemas.resume import ResumeRead, ResumeSummary
@@ -30,6 +31,8 @@ async def read_limited(upload: UploadFile) -> bytes:
 async def upload_resume(
     file: Annotated[UploadFile, File()], db: DbSession, current_user: CurrentUser
 ):
+    rate_limit.enforce(rate_limit.upload_user, f"user:{current_user.id}", "uploads")
+
     name = file.filename or ""
     if not name.lower().endswith(".pdf"):
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Only .pdf files are accepted.")
