@@ -80,17 +80,14 @@ export default function ApplicationsPage() {
 
   return (
     <section>
-      <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold text-slate-900">Applications</h2>
-        <Link
-          to="/applications/new"
-          className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
-        >
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="page-title">Applications</h2>
+        <Link to="/applications/new" className="btn btn-primary">
           Add application
         </Link>
       </div>
 
-      <form onSubmit={handleSearch} className="mt-4 flex flex-wrap items-end gap-3">
+      <form onSubmit={handleSearch} className="card mt-6 flex flex-wrap items-end gap-4 p-4">
         <div className="min-w-48 flex-1">
           <TextField
             id="search"
@@ -102,14 +99,14 @@ export default function ApplicationsPage() {
           />
         </div>
         <div>
-          <label htmlFor="status" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="status" className="label">
             Status
           </label>
           <select
             id="status"
             value={status}
             onChange={handleStatusChange}
-            className="mt-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900"
+            className="field mt-1 w-auto"
           >
             <option value="">All statuses</option>
             {STATUSES.map((name) => (
@@ -119,35 +116,32 @@ export default function ApplicationsPage() {
             ))}
           </select>
         </div>
-        <button
-          type="submit"
-          className="rounded-lg bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700"
-        >
+        <button type="submit" className="btn btn-primary">
           Search
         </button>
       </form>
 
       {error && (
-        <p role="alert" className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p role="alert" className="alert alert-error mt-4">
           {error}
         </p>
       )}
 
-      {page === null && !error && <p className="mt-6 text-slate-600">Loading...</p>}
+      {page === null && !error && <p className="mt-6 text-muted">Loading...</p>}
 
       {page !== null && page.items.length === 0 && (
-        <p className="mt-6 text-slate-600">No applications found.</p>
+        <p className="card mt-6 p-6 text-muted">No applications found.</p>
       )}
 
       {page !== null && page.items.length > 0 && (
         <>
           <ul aria-label="Applications" className="mt-6 space-y-3">
             {page.items.map((item) => (
-              <li key={item.id} className="rounded-xl bg-white p-4 shadow-sm">
-                <div className="flex flex-wrap items-start justify-between gap-2">
+              <li key={item.id} className="card p-5">
+                <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <p className="font-semibold text-slate-900">{item.job_title}</p>
-                    <p className="text-sm text-slate-600">{item.company_name}</p>
+                    <p className="font-semibold text-ink">{item.job_title}</p>
+                    <p className="text-sm text-muted">{item.company_name}</p>
                   </div>
                   <select
                     aria-label={`Status for ${item.job_title}`}
@@ -163,23 +157,20 @@ export default function ApplicationsPage() {
                   </select>
                 </div>
                 {(item.location || item.applied_date) && (
-                  <p className="mt-2 text-sm text-slate-500">
+                  <p className="mt-2 text-sm text-muted">
                     {[item.location, item.applied_date && `Applied ${item.applied_date}`]
                       .filter(Boolean)
                       .join(' · ')}
                   </p>
                 )}
-                <div className="mt-3 flex gap-4 text-sm">
-                  <Link
-                    to={`/applications/${item.id}/edit`}
-                    className="font-medium text-indigo-700"
-                  >
+                <div className="mt-4 flex items-center gap-4 text-sm">
+                  <Link to={`/applications/${item.id}/edit`} className="link">
                     Edit
                   </Link>
                   <button
                     type="button"
                     onClick={() => remove(item)}
-                    className="font-medium text-red-700"
+                    className="btn btn-danger px-3 py-1 text-xs"
                   >
                     Delete
                   </button>
@@ -188,7 +179,7 @@ export default function ApplicationsPage() {
             ))}
           </ul>
 
-          <div className="mt-6 flex items-center justify-between text-sm text-slate-600">
+          <div className="mt-6 flex items-center justify-between text-sm text-muted">
             <p>
               Showing {from}–{to} of {total}
             </p>
@@ -197,7 +188,7 @@ export default function ApplicationsPage() {
                 type="button"
                 disabled={offset === 0}
                 onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
-                className="rounded-lg border border-slate-300 px-3 py-1 hover:bg-white disabled:opacity-50"
+                className="btn btn-secondary px-3 py-1 text-xs"
               >
                 Previous
               </button>
@@ -205,7 +196,7 @@ export default function ApplicationsPage() {
                 type="button"
                 disabled={offset + PAGE_SIZE >= total}
                 onClick={() => setOffset(offset + PAGE_SIZE)}
-                className="rounded-lg border border-slate-300 px-3 py-1 hover:bg-white disabled:opacity-50"
+                className="btn btn-secondary px-3 py-1 text-xs"
               >
                 Next
               </button>

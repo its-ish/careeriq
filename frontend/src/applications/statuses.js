@@ -9,11 +9,11 @@ export const STATUSES = [
 ]
 
 export const STATUS_STYLES = {
-  Wishlist: 'bg-slate-100 text-slate-700',
-  Applied: 'bg-blue-100 text-blue-800',
-  Assessment: 'bg-purple-100 text-purple-800',
-  Shortlisted: 'bg-teal-100 text-teal-800',
-  Interview: 'bg-amber-100 text-amber-800',
-  'Offer Received': 'bg-green-100 text-green-800',
-  Rejected: 'bg-red-100 text-red-800',
+  Wishlist: 'bg-line text-ink',
+  Applied: 'bg-whisper text-ink',
+  Assessment: 'bg-mist text-ink',
+  Shortlisted: 'bg-warning-bg text-warning',
+  Interview: 'bg-ink text-cream',
+  'Offer Received': 'bg-success-bg text-success',
+  Rejected: 'bg-danger-bg text-danger',
 }

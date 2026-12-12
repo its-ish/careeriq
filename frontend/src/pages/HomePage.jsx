@@ -46,9 +46,9 @@ const LIMITS = [
 ]
 
 const BADGE_STYLES = {
-  checking: 'bg-amber-100 text-amber-800',
-  online: 'bg-green-100 text-green-800',
-  offline: 'bg-red-100 text-red-800',
+  checking: 'bg-warning-bg text-warning',
+  online: 'bg-success-bg text-success',
+  offline: 'bg-danger-bg text-danger',
 }
 
 export default function HomePage() {
@@ -70,35 +70,26 @@ export default function HomePage() {
   }, [])
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-cream">
       <main>
-        <section className="px-6 pb-12 pt-20 text-center">
-          <h1 className="text-4xl font-bold text-indigo-700 sm:text-6xl">CareerIQ</h1>
-          <p className="mx-auto mt-4 max-w-xl text-lg text-slate-600">
+        <section className="mx-auto max-w-5xl px-6 pb-16 pt-24 text-center">
+          <h1 className="font-display text-5xl font-bold text-blood sm:text-7xl">CareerIQ</h1>
+          <p className="mx-auto mt-6 max-w-xl text-lg text-muted">
             Track your job applications, compare your resume with each role, find skill gaps and
             practise for interviews.
           </p>
-          <div className="mt-8 flex min-h-12 justify-center gap-3">
+          <div className="mt-10 flex min-h-12 flex-wrap justify-center gap-3">
             {!loading && user && (
-              <Link
-                to="/dashboard"
-                className="rounded-lg bg-indigo-600 px-5 py-3 font-medium text-white hover:bg-indigo-700"
-              >
+              <Link to="/dashboard" className="btn btn-primary px-6 py-3 text-base">
                 Go to dashboard
               </Link>
             )}
             {!loading && !user && (
               <>
-                <Link
-                  to="/register"
-                  className="rounded-lg bg-indigo-600 px-5 py-3 font-medium text-white hover:bg-indigo-700"
-                >
+                <Link to="/register" className="btn btn-primary px-6 py-3 text-base">
                   Get started
                 </Link>
-                <Link
-                  to="/login"
-                  className="rounded-lg border border-slate-300 bg-white px-5 py-3 font-medium text-slate-700 hover:bg-slate-100"
-                >
+                <Link to="/login" className="btn btn-secondary px-6 py-3 text-base">
                   Log in
                 </Link>
               </>
@@ -106,41 +97,43 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section aria-labelledby="features-heading" className="mx-auto max-w-4xl px-6 py-10">
-          <h2 id="features-heading" className="text-2xl font-semibold text-slate-900">
+        <section aria-labelledby="features-heading" className="mx-auto max-w-5xl px-6 py-12">
+          <h2 id="features-heading" className="page-title">
             What you can do
           </h2>
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map(([title, text]) => (
-              <article key={title} className="rounded-2xl bg-white p-5 shadow-sm">
-                <h3 className="font-semibold text-slate-900">{title}</h3>
-                <p className="mt-2 text-sm text-slate-600">{text}</p>
+              <article key={title} className="card p-6">
+                <h3 className="text-lg font-semibold text-ink">{title}</h3>
+                <p className="mt-2 text-sm text-muted">{text}</p>
               </article>
             ))}
           </div>
         </section>
 
-        <section aria-labelledby="steps-heading" className="mx-auto max-w-4xl px-6 py-10">
-          <h2 id="steps-heading" className="text-2xl font-semibold text-slate-900">
-            How it works
-          </h2>
-          <ol aria-label="How it works" className="mt-6 space-y-3">
-            {STEPS.map((step, index) => (
-              <li key={step} className="flex items-start gap-3 rounded-xl bg-white p-4 shadow-sm">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-sm font-semibold text-indigo-700">
-                  {index + 1}
-                </span>
-                <span className="text-slate-700">{step}</span>
-              </li>
-            ))}
-          </ol>
+        <section aria-labelledby="steps-heading" className="bg-whisper/40 py-14">
+          <div className="mx-auto max-w-5xl px-6">
+            <h2 id="steps-heading" className="page-title">
+              How it works
+            </h2>
+            <ol aria-label="How it works" className="mt-8 space-y-3">
+              {STEPS.map((step, index) => (
+                <li key={step} className="card flex items-start gap-4 p-4">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blood text-sm font-semibold text-paper">
+                    {index + 1}
+                  </span>
+                  <span className="pt-1 text-ink">{step}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
         </section>
 
-        <section aria-labelledby="limits-heading" className="mx-auto max-w-4xl px-6 py-10">
-          <h2 id="limits-heading" className="text-2xl font-semibold text-slate-900">
+        <section aria-labelledby="limits-heading" className="mx-auto max-w-5xl px-6 py-14">
+          <h2 id="limits-heading" className="page-title">
             Good to know
           </h2>
-          <ul className="mt-4 list-disc space-y-2 rounded-2xl bg-white p-5 pl-9 text-sm text-slate-700 shadow-sm">
+          <ul className="card mt-6 list-disc space-y-2 p-6 pl-10 text-sm text-ink">
             {LIMITS.map((limit) => (
               <li key={limit}>{limit}</li>
             ))}
@@ -148,12 +141,8 @@ export default function HomePage() {
         </section>
       </main>
 
-      <footer className="px-6 py-8 text-center">
-        <p
-          className={`inline-block rounded-full px-4 py-1 text-xs font-medium ${BADGE_STYLES[apiStatus]}`}
-        >
-          {`Service status: ${apiStatus}`}
-        </p>
+      <footer className="px-6 py-10 text-center">
+        <p className={`badge ${BADGE_STYLES[apiStatus]}`}>{`Service status: ${apiStatus}`}</p>
       </footer>
     </div>
   )

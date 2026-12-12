@@ -9,22 +9,25 @@ function StatusMessage({ status }) {
   if (!status) return null
   if (status.type === 'error') {
     return (
-      <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+      <p role="alert" className="alert alert-error">
         {status.text}
       </p>
     )
   }
   return (
-    <p role="status" className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">
+    <p role="status" className="alert alert-success">
       {status.text}
     </p>
   )
 }
 
-function Card({ title, children, tone = 'bg-white' }) {
+function Card({ title, children, danger = false }) {
+  const look = danger
+    ? 'rounded-xl border border-danger/40 bg-danger-bg'
+    : 'card'
   return (
-    <section className={`mt-6 rounded-2xl p-6 shadow-sm ${tone}`}>
-      <h3 className="text-lg font-semibold text-slate-900">{title}</h3>
+    <section className={`mt-6 p-6 ${look}`}>
+      <h3 className="section-title">{title}</h3>
       <div className="mt-4 space-y-4">{children}</div>
     </section>
   )
@@ -62,9 +65,9 @@ function NameSection() {
 
   return (
     <Card title="Your details">
-      <p className="text-sm text-slate-600">
+      <p className="text-sm text-muted">
         {user.email}
-        <span className="ml-2 text-xs text-slate-500">
+        <span className="ml-2 text-xs">
           {`Member since ${new Date(user.created_at).toLocaleDateString()}`}
         </span>
       </p>
@@ -77,11 +80,7 @@ function NameSection() {
           onChange={(event) => setName(event.target.value)}
         />
         <StatusMessage status={status} />
-        <button
-          type="submit"
-          disabled={saving}
-          className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
-        >
+        <button type="submit" disabled={saving} className="btn btn-primary">
           {saving ? 'Saving...' : 'Save name'}
         </button>
       </form>
@@ -156,16 +155,12 @@ function PasswordSection() {
           value={confirm}
           onChange={(event) => setConfirm(event.target.value)}
         />
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted">
           Use at least 8 characters. Other devices stay signed in until their login expires,
           which can take up to an hour.
         </p>
         <StatusMessage status={status} />
-        <button
-          type="submit"
-          disabled={saving}
-          className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
-        >
+        <button type="submit" disabled={saving} className="btn btn-primary">
           {saving ? 'Saving...' : 'Change password'}
         </button>
       </form>
@@ -203,8 +198,8 @@ function DeleteSection() {
   }
 
   return (
-    <Card title="Delete account" tone="bg-red-50">
-      <p className="text-sm text-red-900">
+    <Card title="Delete account" danger>
+      <p className="text-sm text-ink">
         This permanently deletes your account and everything in it: applications, resumes,
         matches, roadmap progress, saved questions and interviews. It cannot be undone.
       </p>
@@ -226,11 +221,7 @@ function DeleteSection() {
           onChange={(event) => setPassword(event.target.value)}
         />
         <StatusMessage status={status} />
-        <button
-          type="submit"
-          disabled={!canDelete}
-          className="rounded-lg bg-red-700 px-4 py-2 text-sm font-medium text-white hover:bg-red-800 disabled:opacity-50"
-        >
+        <button type="submit" disabled={!canDelete} className="btn btn-danger">
           {deleting ? 'Deleting...' : 'Delete my account'}
         </button>
       </form>
@@ -241,7 +232,7 @@ function DeleteSection() {
 export default function ProfilePage() {
   return (
     <section>
-      <h2 className="text-xl font-semibold text-slate-900">Profile</h2>
+      <h2 className="page-title">Profile</h2>
       <NameSection />
       <PasswordSection />
       <DeleteSection />

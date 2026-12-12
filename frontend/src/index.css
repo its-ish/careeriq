@@ -1,1 +1,122 @@
 @import "tailwindcss";
+
+@theme static {
+  --color-cream: #f2e3cf;
+  --color-paper: #fffcf7;
+  --color-blood: #5e0f0a;
+  --color-blood-strong: #4a0b07;
+  --color-whisper: #c7d7e6;
+  --color-mist: #a8bdcf;
+  --color-ink: #292522;
+  --color-muted: #6b5f56;
+  --color-field: #81756c;
+  --color-line: #e6d8c8;
+
+  --color-success: #2f5d3a;
+  --color-success-bg: #e4eedf;
+  --color-warning: #6b4a00;
+  --color-warning-bg: #f6e6b8;
+  --color-danger: #8a1c16;
+  --color-danger-bg: #f8e1dd;
+
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Playfair Display", Georgia, serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-cream);
+  }
+
+  body {
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-blood);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-primary {
+    @apply bg-blood text-paper hover:bg-blood-strong;
+  }
+
+  .btn-secondary {
+    @apply border border-field bg-paper text-ink hover:bg-whisper;
+  }
+
+  .btn-danger {
+    @apply border border-danger bg-paper text-danger hover:bg-danger-bg;
+  }
+
+  .link {
+    @apply font-medium text-blood underline underline-offset-2 hover:text-blood-strong;
+  }
+
+  .card {
+    @apply rounded-xl border border-line bg-paper;
+  }
+
+  .field {
+    @apply w-full rounded-lg border border-field bg-paper px-3 py-2 text-ink placeholder:text-muted focus:border-blood disabled:opacity-60;
+  }
+
+  .label {
+    @apply block text-sm font-medium text-ink;
+  }
+
+  .alert {
+    @apply rounded-lg border px-3 py-2 text-sm;
+  }
+
+  .alert-error {
+    @apply border-danger/30 bg-danger-bg text-danger;
+  }
+
+  .alert-success {
+    @apply border-success/30 bg-success-bg text-success;
+  }
+
+  .alert-warning {
+    @apply border-warning/30 bg-warning-bg text-warning;
+  }
+
+  .alert-info {
+    @apply border-mist bg-whisper/50 text-ink;
+  }
+
+  .badge {
+    @apply inline-block rounded-full px-2.5 py-0.5 text-xs font-medium;
+  }
+
+  .chip {
+    @apply inline-block rounded-full bg-whisper px-3 py-1 text-sm text-ink;
+  }
+
+  .page-title {
+    @apply font-display text-3xl font-semibold text-ink;
+  }
+
+  .section-title {
+    @apply font-display text-xl font-semibold text-ink;
+  }
+
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-wide text-muted;
+  }
+}

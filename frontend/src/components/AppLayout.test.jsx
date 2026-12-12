@@ -106,4 +106,20 @@ describe('AppLayout', () => {
     expect(await screen.findByText('Dashboard page')).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
+
+  it('lets keyboard users skip the navigation', () => {
+    renderLayout()
+
+    expect(screen.getByRole('link', { name: 'Skip to main content' })).toHaveAttribute(
+      'href',
+      '#content',
+    )
+    expect(screen.getByRole('main')).toHaveAttribute('id', 'content')
+  })
+
+  it('has exactly one main navigation', () => {
+    renderLayout()
+
+    expect(screen.getAllByRole('navigation', { name: 'Main' })).toHaveLength(1)
+  })
 })

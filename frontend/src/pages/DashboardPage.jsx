@@ -16,15 +16,17 @@ function describeRate(rate) {
 
 function RateCard({ title, rate }) {
   return (
-    <div className="rounded-2xl bg-white p-4 shadow-sm">
-      <p className="text-sm font-medium text-slate-600">{title}</p>
+    <div className="card p-5">
+      <p className="eyebrow">{title}</p>
       {rate.rate === null ? (
-        <p className="mt-2 text-sm text-slate-600">No submitted applications yet.</p>
+        <p className="mt-3 text-sm text-muted">No submitted applications yet.</p>
       ) : (
         <>
-          <p className="mt-1 text-3xl font-bold text-indigo-700">{percent(rate.rate)}</p>
-          <p className="mt-1 text-xs text-slate-500">{`${rate.count} of ${rate.total} submitted`}</p>
-          <p className="text-xs text-slate-500">
+          <p className="mt-2 font-display text-4xl font-semibold text-blood">
+            {percent(rate.rate)}
+          </p>
+          <p className="mt-1 text-xs text-muted">{`${rate.count} of ${rate.total} submitted`}</p>
+          <p className="text-xs text-muted">
             {`Plausible range ${percent(rate.low)} to ${percent(rate.high)}`}
           </p>
         </>
@@ -34,7 +36,26 @@ function RateCard({ title, rate }) {
 }
 
 function Heading({ children }) {
-  return <h3 className="mt-8 text-lg font-semibold text-slate-900">{children}</h3>
+  return <h3 className="section-title mt-10">{children}</h3>
+}
+
+function DataTable({ label, headings, children }) {
+  return (
+    <div className="card mt-3 overflow-x-auto">
+      <table aria-label={label} className="w-full min-w-max text-left text-sm">
+        <thead className="bg-whisper/40 text-ink">
+          <tr>
+            {headings.map((heading) => (
+              <th key={heading} className="px-4 py-2 font-semibold">
+                {heading}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>{children}</tbody>
+      </table>
+    </div>
+  )
 }
 
 export default function DashboardPage() {
@@ -64,25 +85,22 @@ export default function DashboardPage() {
 
   return (
     <section>
-      <h2 className="text-xl font-semibold text-slate-900">Welcome, {user.full_name}</h2>
+      <h2 className="page-title">Welcome, {user.full_name}</h2>
 
       {error && (
-        <p role="alert" className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p role="alert" className="alert alert-error mt-4">
           {error}
         </p>
       )}
-      {data === null && !error && <p className="mt-4 text-slate-600">Loading...</p>}
+      {data === null && !error && <p className="mt-4 text-muted">Loading...</p>}
 
       {data && data.total === 0 && (
-        <div className="mt-4 rounded-2xl bg-white p-6 shadow-sm">
-          <p className="text-slate-700">No applications yet.</p>
-          <p className="mt-1 text-sm text-slate-600">
+        <div className="card mt-6 p-8">
+          <p className="section-title">No applications yet.</p>
+          <p className="mt-2 text-sm text-muted">
             Add your first application to see statistics here.
           </p>
-          <Link
-            to="/applications/new"
-            className="mt-4 inline-block rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
-          >
+          <Link to="/applications/new" className="btn btn-primary mt-5">
             Add application
           </Link>
         </div>
@@ -90,18 +108,18 @@ export default function DashboardPage() {
 
       {data && data.total > 0 && (
         <>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-muted">
             {`${data.total} applications tracked, ${data.submitted} submitted.`}
           </p>
 
-          <div className="mt-4 grid gap-4 sm:grid-cols-3">
+          <div className="mt-6 grid gap-4 sm:grid-cols-3">
             <RateCard title="Interview rate" rate={data.interview_rate} />
             <RateCard title="Shortlisting rate" rate={data.shortlist_rate} />
             <RateCard title="Rejection rate" rate={data.rejection_rate} />
           </div>
 
           <Heading>Applications by status</Heading>
-          <div className="mt-2 rounded-2xl bg-white p-4 shadow-sm">
+          <div className="card mt-3 p-4">
             <CountChart
               data={data.by_status}
               xKey="status"
@@ -113,12 +131,13 @@ export default function DashboardPage() {
 
           <Heading>Applications by month</Heading>
           {data.monthly.length === 0 ? (
-            <p className="mt-2 text-sm text-slate-600">No applications with a date yet.</p>
+            <p className="mt-3 text-sm text-muted">No applications with a date yet.</p>
           ) : (
-            <div className="mt-2 rounded-2xl bg-white p-4 shadow-sm">
+            <div className="card mt-3 p-4">
               <CountChart
                 data={data.monthly}
                 xKey="month"
+                color="var(--color-field, #81756c)"
                 label={`Applications by month: ${data.monthly
                   .map((item) => `${item.month} ${item.count}`)
                   .join(', ')}`}
@@ -126,42 +145,35 @@ export default function DashboardPage() {
             </div>
           )}
           {data.without_date > 0 && (
-            <p className="mt-2 text-xs text-slate-500">
+            <p className="mt-2 text-xs text-muted">
               {`${data.without_date} application(s) have no applied date and are not shown here.`}
             </p>
           )}
 
           <Heading>Companies</Heading>
-          <table aria-label="Companies" className="mt-2 w-full overflow-hidden rounded-2xl bg-white text-left text-sm shadow-sm">
-            <thead className="bg-slate-50 text-slate-600">
-              <tr>
-                <th className="px-4 py-2">Company</th>
-                <th className="px-4 py-2">Applications</th>
-                <th className="px-4 py-2">Interviews</th>
-                <th className="px-4 py-2">Rejections</th>
+          <DataTable
+            label="Companies"
+            headings={['Company', 'Applications', 'Interviews', 'Rejections']}
+          >
+            {data.companies.map((company) => (
+              <tr key={company.company} className="border-t border-line">
+                <td className="px-4 py-2 font-medium text-ink">{company.company}</td>
+                <td className="px-4 py-2">{company.applications}</td>
+                <td className="px-4 py-2">{company.interviews}</td>
+                <td className="px-4 py-2">{company.rejections}</td>
               </tr>
-            </thead>
-            <tbody>
-              {data.companies.map((company) => (
-                <tr key={company.company} className="border-t border-slate-100">
-                  <td className="px-4 py-2 font-medium text-slate-900">{company.company}</td>
-                  <td className="px-4 py-2">{company.applications}</td>
-                  <td className="px-4 py-2">{company.interviews}</td>
-                  <td className="px-4 py-2">{company.rejections}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+            ))}
+          </DataTable>
 
           <Heading>Most requested skills</Heading>
           {data.top_skills.length === 0 ? (
-            <p className="mt-2 text-sm text-slate-600">
+            <p className="mt-3 text-sm text-muted">
               No skills yet. Analyse a job description to see its skills here.
             </p>
           ) : (
-            <ul aria-label="Most requested skills" className="mt-2 flex flex-wrap gap-2">
+            <ul aria-label="Most requested skills" className="mt-3 flex flex-wrap gap-2">
               {data.top_skills.map((item) => (
-                <li key={item.skill} className="rounded-full bg-indigo-50 px-3 py-1 text-sm text-indigo-700">
+                <li key={item.skill} className="chip">
                   {`${item.skill} · ${item.applications}`}
                 </li>
               ))}
@@ -170,67 +182,54 @@ export default function DashboardPage() {
 
           <Heading>Skills and outcomes</Heading>
           {!data.insights_available ? (
-            <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
+            <p className="alert alert-info mt-3">
               {`You have ${data.submitted} submitted application(s). Outcomes by skill and job type appear after ${data.min_applications} submitted applications, and only for skills that appear in at least ${data.min_per_group} of them. Before that, the numbers would be too small to mean much.`}
             </p>
           ) : (
             <>
-              <p className="mt-2 text-sm text-slate-600">
+              <p className="mt-3 text-sm text-muted">
                 Skills are listed by how many applications they appeared in, not by success. A
                 skill appearing in applications that reached an interview does not mean the
                 skill caused it.
               </p>
               {data.skill_outcomes.length === 0 ? (
-                <p className="mt-2 text-sm text-slate-600">
+                <p className="mt-3 text-sm text-muted">
                   {`No skill appears in at least ${data.min_per_group} submitted applications yet.`}
                 </p>
               ) : (
-                <table aria-label="Skills and outcomes" className="mt-2 w-full overflow-hidden rounded-2xl bg-white text-left text-sm shadow-sm">
-                  <thead className="bg-slate-50 text-slate-600">
-                    <tr>
-                      <th className="px-4 py-2">Skill</th>
-                      <th className="px-4 py-2">Applications</th>
-                      <th className="px-4 py-2">Shortlisted</th>
-                      <th className="px-4 py-2">Reached interview</th>
+                <DataTable
+                  label="Skills and outcomes"
+                  headings={['Skill', 'Applications', 'Shortlisted', 'Reached interview']}
+                >
+                  {data.skill_outcomes.map((item) => (
+                    <tr key={item.skill} className="border-t border-line">
+                      <td className="px-4 py-2 font-medium text-ink">{item.skill}</td>
+                      <td className="px-4 py-2">{item.applications}</td>
+                      <td className="px-4 py-2">{describeRate(item.shortlisted)}</td>
+                      <td className="px-4 py-2">{describeRate(item.interview)}</td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {data.skill_outcomes.map((item) => (
-                      <tr key={item.skill} className="border-t border-slate-100">
-                        <td className="px-4 py-2 font-medium text-slate-900">{item.skill}</td>
-                        <td className="px-4 py-2">{item.applications}</td>
-                        <td className="px-4 py-2">{describeRate(item.shortlisted)}</td>
-                        <td className="px-4 py-2">{describeRate(item.interview)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                  ))}
+                </DataTable>
               )}
 
               <Heading>Job types</Heading>
               {data.job_type_outcomes.length === 0 ? (
-                <p className="mt-2 text-sm text-slate-600">
+                <p className="mt-3 text-sm text-muted">
                   {`No job type appears in at least ${data.min_per_group} submitted applications yet. Fill in the job type when you add an application.`}
                 </p>
               ) : (
-                <table aria-label="Job types" className="mt-2 w-full overflow-hidden rounded-2xl bg-white text-left text-sm shadow-sm">
-                  <thead className="bg-slate-50 text-slate-600">
-                    <tr>
-                      <th className="px-4 py-2">Job type</th>
-                      <th className="px-4 py-2">Applications</th>
-                      <th className="px-4 py-2">Reached interview</th>
+                <DataTable
+                  label="Job types"
+                  headings={['Job type', 'Applications', 'Reached interview']}
+                >
+                  {data.job_type_outcomes.map((item) => (
+                    <tr key={item.name} className="border-t border-line">
+                      <td className="px-4 py-2 font-medium text-ink">{item.name}</td>
+                      <td className="px-4 py-2">{item.applications}</td>
+                      <td className="px-4 py-2">{describeRate(item.interview)}</td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {data.job_type_outcomes.map((item) => (
-                      <tr key={item.name} className="border-t border-slate-100">
-                        <td className="px-4 py-2 font-medium text-slate-900">{item.name}</td>
-                        <td className="px-4 py-2">{item.applications}</td>
-                        <td className="px-4 py-2">{describeRate(item.interview)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                  ))}
+                </DataTable>
               )}
             </>
           )}
@@ -238,8 +237,8 @@ export default function DashboardPage() {
           <Heading>Upcoming interviews</Heading>
           <InterviewScheduler upcoming={data.upcoming_interviews} onChanged={refresh} />
 
-          <details className="mt-8 text-sm text-slate-600">
-            <summary className="cursor-pointer font-medium text-indigo-700">
+          <details className="mt-10 text-sm text-muted">
+            <summary className="cursor-pointer font-medium text-blood">
               How these numbers are defined
             </summary>
             <ul className="mt-2 list-disc space-y-1 pl-5">
@@ -248,7 +247,7 @@ export default function DashboardPage() {
               ))}
             </ul>
           </details>
-          <p className="mt-4 text-xs text-slate-500">{data.notice}</p>
+          <p className="mt-4 text-xs text-muted">{data.notice}</p>
         </>
       )}
     </section>

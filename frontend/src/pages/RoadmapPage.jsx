@@ -5,9 +5,9 @@ import { apiRequest } from '../api/client'
 import { useAuth } from '../auth/useAuth'
 
 const PRIORITY_STYLES = {
-  high: 'bg-red-100 text-red-800',
-  medium: 'bg-amber-100 text-amber-800',
-  low: 'bg-slate-100 text-slate-700',
+  high: 'bg-blood text-paper',
+  medium: 'bg-warning-bg text-warning',
+  low: 'bg-line text-ink',
 }
 
 const PROGRESS_OPTIONS = [
@@ -58,40 +58,36 @@ export default function RoadmapPage() {
 
   return (
     <section>
-      <Link to={`/gap/${matchId}`} className="text-sm font-medium text-indigo-700">
+      <Link to={`/gap/${matchId}`} className="link text-sm">
         ← Back to skill gap
       </Link>
-      <h2 className="mt-3 text-xl font-semibold text-slate-900">Learning roadmap</h2>
+      <h2 className="page-title mt-4">Learning roadmap</h2>
 
       {error && (
-        <p role="alert" className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p role="alert" className="alert alert-error mt-4">
           {error}
         </p>
       )}
-      {roadmap === null && !error && <p className="mt-4 text-slate-600">Loading...</p>}
+      {roadmap === null && !error && <p className="mt-4 text-muted">Loading...</p>}
 
       {roadmap && (
         <>
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-muted">
             {`${roadmap.completed} of ${roadmap.total} skills completed`}
           </p>
 
           {roadmap.items.length === 0 ? (
-            <p className="mt-4 rounded-2xl bg-white p-6 text-slate-600 shadow-sm">
+            <p className="card mt-6 p-6 text-muted">
               Nothing to learn for this job. Every skill it lists was found on your resume.
             </p>
           ) : (
-            <ol aria-label="Learning roadmap" className="mt-4 space-y-4">
+            <ol aria-label="Learning roadmap" className="mt-6 space-y-4">
               {roadmap.items.map((item) => (
-                <li key={item.skill} className="rounded-2xl bg-white p-5 shadow-sm">
+                <li key={item.skill} className="card p-6">
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-lg font-semibold text-slate-900">
-                        {`${item.order}. ${item.skill}`}
-                      </h3>
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-xs font-medium ${PRIORITY_STYLES[item.priority]}`}
-                      >
+                    <div className="flex flex-wrap items-center gap-3">
+                      <h3 className="section-title">{`${item.order}. ${item.skill}`}</h3>
+                      <span className={`badge ${PRIORITY_STYLES[item.priority]}`}>
                         {`${item.priority} priority`}
                       </span>
                     </div>
@@ -100,7 +96,7 @@ export default function RoadmapPage() {
                       value={item.progress}
                       disabled={saving === item.skill}
                       onChange={(event) => changeProgress(item.skill, event.target.value)}
-                      className="rounded-lg border border-slate-300 bg-white px-3 py-1 text-sm text-slate-900"
+                      className="field w-auto py-1 text-sm"
                     >
                       {PROGRESS_OPTIONS.map(([value, label]) => (
                         <option key={value} value={value}>
@@ -110,25 +106,21 @@ export default function RoadmapPage() {
                     </select>
                   </div>
 
-                  <p className="mt-2 text-sm text-slate-700">{item.advice}</p>
+                  <p className="mt-3 text-sm text-ink">{item.advice}</p>
 
                   {item.has_curated_resources ? (
                     <>
-                      <h4 className="mt-4 text-sm font-semibold uppercase tracking-wide text-slate-500">
-                        Suggested learning path
-                      </h4>
+                      <h4 className="eyebrow mt-5">Suggested learning path</h4>
                       <ol
                         aria-label={`Learning path for ${item.skill}`}
-                        className="mt-2 list-decimal space-y-1 pl-5 text-sm text-slate-700"
+                        className="mt-2 list-decimal space-y-1 pl-5 text-sm text-ink"
                       >
                         {item.path.map((step) => (
                           <li key={step}>{step}</li>
                         ))}
                       </ol>
 
-                      <h4 className="mt-4 text-sm font-semibold uppercase tracking-wide text-slate-500">
-                        Free resources
-                      </h4>
+                      <h4 className="eyebrow mt-5">Free resources</h4>
                       <ul aria-label={`Resources for ${item.skill}`} className="mt-2 space-y-2">
                         {item.resources.map((resource) => (
                           <li key={resource.url} className="text-sm">
@@ -136,11 +128,11 @@ export default function RoadmapPage() {
                               href={resource.url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="font-medium text-indigo-700 underline"
+                              className="link"
                             >
                               {resource.title}
                             </a>
-                            <p className="text-xs text-slate-500">
+                            <p className="text-xs text-muted">
                               {`${resource.level} · ${resource.note}`}
                             </p>
                           </li>
@@ -148,7 +140,7 @@ export default function RoadmapPage() {
                       </ul>
                     </>
                   ) : (
-                    <p className="mt-4 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-600">
+                    <p className="alert alert-info mt-5">
                       No curated resources for this skill yet. Try the official documentation
                       for {item.skill}.
                     </p>
@@ -158,7 +150,7 @@ export default function RoadmapPage() {
             </ol>
           )}
 
-          <p className="mt-6 text-xs text-slate-500">{roadmap.notice}</p>
+          <p className="mt-6 text-xs text-muted">{roadmap.notice}</p>
         </>
       )}
     </section>

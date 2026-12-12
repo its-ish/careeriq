@@ -84,39 +84,39 @@ export default function InterviewScheduler({ upcoming, onChanged }) {
   return (
     <div>
       {upcoming.length === 0 ? (
-        <p className="mt-2 text-sm text-slate-600">No upcoming interviews.</p>
+        <p className="mt-3 text-sm text-muted">No upcoming interviews.</p>
       ) : (
-        <ul aria-label="Upcoming interviews" className="mt-2 space-y-2">
+        <ul aria-label="Upcoming interviews" className="mt-3 space-y-3">
           {upcoming.map((item) => (
-            <li key={item.id} className="rounded-xl bg-white p-3 shadow-sm">
+            <li key={item.id} className="card p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-medium text-slate-900">{item.round_name}</p>
+                <p className="font-semibold text-ink">{item.round_name}</p>
                 <button
                   type="button"
                   aria-label={`Remove interview: ${item.round_name}`}
                   onClick={() => remove(item)}
-                  className="text-sm font-medium text-red-700"
+                  className="btn btn-danger px-3 py-1 text-xs"
                 >
                   Remove
                 </button>
               </div>
-              <p className="text-sm text-slate-600">
+              <p className="mt-1 text-sm text-ink">
                 {item.job_title}
                 {item.company_name ? ` at ${item.company_name}` : ''}
               </p>
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-muted">
                 {new Date(item.scheduled_at).toLocaleString()}
               </p>
-              {item.notes && <p className="mt-1 text-sm text-slate-600">{item.notes}</p>}
+              {item.notes && <p className="mt-1 text-sm text-muted">{item.notes}</p>}
             </li>
           ))}
         </ul>
       )}
 
-      <form onSubmit={handleSubmit} className="mt-4 space-y-3 rounded-2xl bg-white p-4 shadow-sm">
-        <h4 className="text-sm font-semibold text-slate-700">Schedule an interview</h4>
+      <form onSubmit={handleSubmit} className="card mt-4 space-y-4 p-5">
+        <h4 className="text-sm font-semibold text-ink">Schedule an interview</h4>
         <div>
-          <label htmlFor="interview-application" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="interview-application" className="label">
             Application
           </label>
           <select
@@ -124,7 +124,7 @@ export default function InterviewScheduler({ upcoming, onChanged }) {
             value={applicationId}
             onChange={(event) => setApplicationId(event.target.value)}
             disabled={applications === null}
-            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900"
+            className="field mt-1"
           >
             <option value="">
               {applications === null ? 'Loading...' : 'Choose an application'}
@@ -136,7 +136,7 @@ export default function InterviewScheduler({ upcoming, onChanged }) {
             ))}
           </select>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2">
           <TextField
             id="interview-when"
             label="Date and time"
@@ -161,18 +161,14 @@ export default function InterviewScheduler({ upcoming, onChanged }) {
           onChange={(event) => setNotes(event.target.value)}
         />
         {error && (
-          <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+          <p role="alert" className="alert alert-error">
             {error}
           </p>
         )}
-        <button
-          type="submit"
-          disabled={saving}
-          className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
-        >
+        <button type="submit" disabled={saving} className="btn btn-primary">
           {saving ? 'Saving...' : 'Add interview'}
         </button>
       </form>
     </div>
   )
-}   
+}

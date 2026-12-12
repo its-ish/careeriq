@@ -17,9 +17,9 @@ const PROGRESS_OPTIONS = [
 ]
 
 const DIFFICULTY_STYLES = {
-  easy: 'bg-green-100 text-green-800',
-  medium: 'bg-amber-100 text-amber-800',
-  hard: 'bg-red-100 text-red-800',
+  easy: 'bg-whisper text-ink',
+  medium: 'bg-mist text-ink',
+  hard: 'bg-ink text-cream',
 }
 
 function ProgressSelect({ text, value, onChange }) {
@@ -28,7 +28,7 @@ function ProgressSelect({ text, value, onChange }) {
       aria-label={`Progress for "${text}"`}
       value={value}
       onChange={(event) => onChange(event.target.value)}
-      className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900"
+      className="field w-auto py-1 text-xs"
     >
       {PROGRESS_OPTIONS.map(([optionValue, label]) => (
         <option key={optionValue} value={optionValue}>
@@ -155,14 +155,14 @@ export default function InterviewPage() {
 
   return (
     <section>
-      <h2 className="text-xl font-semibold text-slate-900">Interview preparation</h2>
-      <p className="mt-1 text-sm text-slate-600">
+      <h2 className="page-title">Interview preparation</h2>
+      <p className="mt-2 text-sm text-muted">
         Pick a job to practise for. Add a resume to include questions about your own skills.
       </p>
 
-      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+      <div className="card mt-6 grid gap-4 p-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="interview-job" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="interview-job" className="label">
             Job application
           </label>
           <select
@@ -170,7 +170,7 @@ export default function InterviewPage() {
             value={applicationId}
             onChange={handleJobChange}
             disabled={!loaded}
-            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900"
+            className="field mt-1"
           >
             <option value="">{loaded ? 'Choose a job application' : 'Loading...'}</option>
             {applications?.map((item) => (
@@ -181,7 +181,7 @@ export default function InterviewPage() {
           </select>
         </div>
         <div>
-          <label htmlFor="interview-resume" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="interview-resume" className="label">
             Resume (optional)
           </label>
           <select
@@ -189,7 +189,7 @@ export default function InterviewPage() {
             value={resumeId}
             onChange={handleResumeChange}
             disabled={!loaded}
-            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900"
+            className="field mt-1"
           >
             <option value="">No resume</option>
             {resumes?.map((item) => (
@@ -202,24 +202,24 @@ export default function InterviewPage() {
       </div>
 
       {error && (
-        <p role="alert" className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p role="alert" className="alert alert-error mt-4">
           {error}
         </p>
       )}
 
       {!jobId && loaded && (
-        <p className="mt-6 text-slate-600">Choose a job to see practice questions.</p>
+        <p className="mt-6 text-muted">Choose a job to see practice questions.</p>
       )}
 
       {jobId && questionSet === null && !error && (
-        <p className="mt-6 text-slate-600">Loading questions...</p>
+        <p className="mt-6 text-muted">Loading questions...</p>
       )}
 
       {questionSet?.needs_analysis && (
-        <p className="mt-6 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
+        <p className="alert alert-warning mt-6">
           This job has a description but has not been analysed yet, so only HR questions are
           available.{' '}
-          <Link to="/analyze" className="font-medium underline">
+          <Link to="/analyze" className="link">
             Analyze job
           </Link>{' '}
           to get questions about its skills.
@@ -227,24 +227,22 @@ export default function InterviewPage() {
       )}
 
       {questionSet && (
-        <div className="mt-6 space-y-6">
+        <div className="mt-8 space-y-8">
           {CATEGORIES.map(([category, title]) => {
             const items = questionSet.questions.filter((item) => item.category === category)
             if (items.length === 0) return null
             return (
               <div key={category}>
-                <h3 className="text-lg font-semibold text-slate-900">{title}</h3>
-                <ul aria-label={title} className="mt-2 space-y-3">
+                <h3 className="section-title">{title}</h3>
+                <ul aria-label={title} className="mt-3 space-y-3">
                   {items.map((item) => (
-                    <li key={item.text} className="rounded-xl bg-white p-4 shadow-sm">
-                      <p className="text-slate-900">{item.text}</p>
-                      <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
-                        <span
-                          className={`rounded-full px-2 py-0.5 font-medium ${DIFFICULTY_STYLES[item.difficulty]}`}
-                        >
+                    <li key={item.text} className="card p-4">
+                      <p className="text-ink">{item.text}</p>
+                      <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+                        <span className={`badge ${DIFFICULTY_STYLES[item.difficulty]}`}>
                           {item.difficulty}
                         </span>
-                        {item.skill && <span className="text-slate-500">{item.skill}</span>}
+                        {item.skill && <span className="text-muted">{item.skill}</span>}
                         <div className="ml-auto">
                           {item.saved ? (
                             <ProgressSelect
@@ -257,7 +255,7 @@ export default function InterviewPage() {
                               type="button"
                               aria-label={`Save question: ${item.text}`}
                               onClick={() => saveQuestion(item.text)}
-                              className="rounded-lg border border-indigo-300 px-3 py-1 text-xs font-medium text-indigo-700 hover:bg-indigo-50"
+                              className="btn btn-secondary px-3 py-1 text-xs"
                             >
                               Save
                             </button>
@@ -270,33 +268,31 @@ export default function InterviewPage() {
               </div>
             )
           })}
-          <p className="text-xs text-slate-500">{questionSet.notice}</p>
+          <p className="text-xs text-muted">{questionSet.notice}</p>
         </div>
       )}
 
-      <h3 className="mt-10 text-lg font-semibold text-slate-900">Saved questions</h3>
-      {saved === null && !error && <p className="mt-2 text-slate-600">Loading...</p>}
+      <h3 className="section-title mt-12">Saved questions</h3>
+      {saved === null && !error && <p className="mt-2 text-muted">Loading...</p>}
       {saved && (
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-1 text-sm text-muted">
           {`To practise: ${saved.counts.to_practise} · Practising: ${saved.counts.practising} · Confident: ${saved.counts.confident}`}
         </p>
       )}
       {saved && saved.items.length === 0 && (
-        <p className="mt-2 text-slate-600">No saved questions yet.</p>
+        <p className="mt-2 text-muted">No saved questions yet.</p>
       )}
       {saved && saved.items.length > 0 && (
         <ul aria-label="Saved questions" className="mt-3 space-y-3">
           {saved.items.map((item) => (
-            <li key={item.id} className="rounded-xl bg-white p-4 shadow-sm">
-              <p className="text-xs text-slate-500">
+            <li key={item.id} className="card p-4">
+              <p className="text-xs text-muted">
                 {item.job_title}
                 {item.company_name ? ` at ${item.company_name}` : ''}
               </p>
-              <p className="mt-1 text-slate-900">{item.text}</p>
-              <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
-                <span
-                  className={`rounded-full px-2 py-0.5 font-medium ${DIFFICULTY_STYLES[item.difficulty]}`}
-                >
+              <p className="mt-1 text-ink">{item.text}</p>
+              <div className="mt-3 flex flex-wrap items-center gap-3 text-xs">
+                <span className={`badge ${DIFFICULTY_STYLES[item.difficulty]}`}>
                   {item.difficulty}
                 </span>
                 <ProgressSelect
@@ -308,7 +304,7 @@ export default function InterviewPage() {
                   type="button"
                   aria-label={`Remove saved question: ${item.text}`}
                   onClick={() => removeSaved(item.id)}
-                  className="ml-auto font-medium text-red-700"
+                  className="btn btn-danger ml-auto px-3 py-1 text-xs"
                 >
                   Remove
                 </button>
