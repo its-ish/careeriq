@@ -18,6 +18,49 @@ Built as a learning and portfolio project, step by step, with tests at every sta
 - **Analytics.** Status counts, applications by month, companies, most requested skills and upcoming interviews. Rates come with counts and a 95% plausible range. Outcomes by skill and job type stay hidden until you have 15 submitted applications.
 - **Account.** Change your name and password, or delete your account together with all your data.
 
+## Screenshots
+
+All screenshots use made-up demo data created by [`backend/scripts/seed_demo.py`](backend/scripts/seed_demo.py).
+
+**Home page**
+
+![CareerIQ home page](docs/images/01-landing.png)
+
+**Dashboard.** Rates come with counts and a plausible range, and skill insights appear only once there is enough data.
+
+![Dashboard](docs/images/02-dashboard.png)
+
+![Dashboard: skill outcomes and upcoming interviews](docs/images/02b-dashboard-insights.png)
+
+**Applications**
+
+![Applications list](docs/images/03-applications.png)
+
+**Match.** Similarity and skill coverage are reported separately, and the page says similarity is not a percentage.
+
+![Match result](docs/images/04-match.png)
+
+**Skill gap and learning roadmap**
+
+![Skill gap](docs/images/05-skill-gap.png)
+
+![Learning roadmap](docs/images/06-roadmap.png)
+
+**Interview preparation**
+
+![Interview preparation](docs/images/07-interview.png)
+
+### Try it with demo data
+
+With the Docker stack running (`docker compose up -d`), create a fictional account with 18 applications, a resume, two matches and some saved questions:
+
+```bash
+cd backend
+python -m scripts.seed_demo
+```
+
+Then sign in at http://localhost:8080 as `demo@example.com` with the password `DemoPass12345`. This is a throwaway login that exists only in your local database. The script refuses to run against anything except this computer. To start over, `docker compose down -v` deletes the database volume, which removes **all** data in it.
+
 ## Honest limits
 
 - Similarity is not a percentage and is not a hiring probability. Use it to compare jobs with each other.
