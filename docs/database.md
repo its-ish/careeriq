@@ -148,6 +148,19 @@ Deleting a user therefore removes all of that user's companies, jobs, applicatio
 | `interview_questions (user_id, job_id, question_text)` is unique | Saving the same question twice keeps one row |
 | `users.email` is unique | Enforced by a unique index |
 
+## Indexes
+
+Besides the primary keys and unique constraints above, these indexes support the lookups the API does most:
+
+| Table | Indexed column |
+|-------|----------------|
+| companies, jobs, resumes, skill_recommendations, interview_questions | `user_id` |
+| interview_questions, match_reports, skill_recommendations | `job_id` |
+| match_reports | `resume_id` |
+| application_status_history, interviews | `application_id` |
+
+`jobs.company_id` and the `skill_id` columns of `resume_skills`, `job_skills`, `skill_recommendations` and `interview_questions` have no index of their own. Each of these tables is small per user, so scans are cheap for a personal tracker. They would be the first thing to revisit if the data grew.
+
 ## Design rules
 - Users own companies, jobs, resumes, roadmap progress and saved questions directly. Applications, interviews, status history and match reports are owned **through** their job, application or resume. Every query filters by the signed-in user, and another user's record returns 404.
 - Linked records must belong to the same user. The API checks the owner of both records before creating a match. The schema doesn't enforce this on its own.
