@@ -35,7 +35,7 @@ export default function LoginPage() {
       footer={
         <>
           New here?{' '}
-          <Link to="/register" className="font-medium text-indigo-700">
+          <Link to="/register" className="link">
             Create an account
           </Link>
         </>
@@ -61,15 +61,11 @@ export default function LoginPage() {
           onChange={(event) => setPassword(event.target.value)}
         />
         {error && (
-          <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+          <p role="alert" className="alert alert-error">
             {error}
           </p>
         )}
-        <button
-          type="submit"
-          disabled={submitting}
-          className="w-full rounded-lg bg-indigo-600 py-2 font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
-        >
+        <button type="submit" disabled={submitting} className="btn btn-primary w-full">
           {submitting ? 'Logging in...' : 'Log in'}
         </button>
       </form>
