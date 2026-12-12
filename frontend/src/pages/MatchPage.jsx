@@ -6,16 +6,14 @@ import { useAuth } from '../auth/useAuth'
 
 function SkillGroup({ title, names, tone }) {
   return (
-    <div className="mt-4">
-      <h4 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-        {title}
-      </h4>
+    <div className="mt-5">
+      <h4 className="eyebrow">{title}</h4>
       {names.length === 0 ? (
-        <p className="mt-2 text-sm text-slate-600">None</p>
+        <p className="mt-2 text-sm text-muted">None</p>
       ) : (
         <ul aria-label={title} className="mt-2 flex flex-wrap gap-2">
           {names.map((name) => (
-            <li key={name} className={`rounded-full px-3 py-1 text-sm ${tone}`}>
+            <li key={name} className={`rounded-full px-3 py-1 text-sm font-medium ${tone}`}>
               {name}
             </li>
           ))}
@@ -30,33 +28,33 @@ function Report({ report }) {
   const coverage = report.skill_coverage
 
   return (
-    <article className="mt-6 rounded-2xl bg-white p-6 shadow-sm">
+    <article className="card mt-6 p-6">
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-xl bg-slate-50 p-4">
-          <p className="text-sm font-medium text-slate-600">Semantic similarity</p>
-          <p className="mt-1 text-3xl font-bold text-indigo-700">
+        <div className="rounded-lg bg-whisper/40 p-4">
+          <p className="eyebrow">Semantic similarity</p>
+          <p className="mt-2 font-display text-3xl font-semibold text-blood">
             {report.semantic_similarity === null
               ? 'Not available'
               : report.semantic_similarity.toFixed(2)}
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-2 text-xs text-muted">
             A score from the meaning of the two texts. It is not a percentage, so use it
             to compare jobs with each other.
           </p>
         </div>
-        <div className="rounded-xl bg-slate-50 p-4">
-          <p className="text-sm font-medium text-slate-600">Required skill coverage</p>
+        <div className="rounded-lg bg-whisper/40 p-4">
+          <p className="eyebrow">Required skill coverage</p>
           {coverage === null ? (
-            <p className="mt-1 text-sm text-slate-700">
+            <p className="mt-2 text-sm text-ink">
               No required skills were found in this job description, so coverage cannot be
               calculated.
             </p>
           ) : (
             <>
-              <p className="mt-1 text-3xl font-bold text-indigo-700">
+              <p className="mt-2 font-display text-3xl font-semibold text-blood">
                 {`${Math.round(coverage * 100)}% of required skills found`}
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-2 text-xs text-muted">
                 {`${report.required_matched.length} of ${required} required skills`}
               </p>
             </>
@@ -67,51 +65,47 @@ function Report({ report }) {
       <SkillGroup
         title="Matched required skills"
         names={report.required_matched}
-        tone="bg-green-50 text-green-800"
+        tone="bg-success-bg text-success"
       />
       <SkillGroup
         title="Missing required skills"
         names={report.required_missing}
-        tone="bg-red-50 text-red-800"
+        tone="bg-danger-bg text-danger"
       />
       <SkillGroup
         title="Matched preferred skills"
         names={report.preferred_matched}
-        tone="bg-green-50 text-green-800"
+        tone="bg-success-bg text-success"
       />
       <SkillGroup
         title="Missing preferred skills"
         names={report.preferred_missing}
-        tone="bg-amber-50 text-amber-800"
+        tone="bg-warning-bg text-warning"
       />
 
-      <h4 className="mt-6 text-sm font-semibold uppercase tracking-wide text-slate-500">
-        Most relevant parts of your resume
-      </h4>
+      <h4 className="eyebrow mt-8">Most relevant parts of your resume</h4>
       {report.top_matches.length === 0 ? (
-        <p className="mt-2 text-sm text-slate-600">None</p>
+        <p className="mt-2 text-sm text-muted">None</p>
       ) : (
         <ul aria-label="Relevant experience" className="mt-2 space-y-3">
           {report.top_matches.map((item) => (
-            <li key={item.job_text} className="rounded-xl bg-slate-50 p-3 text-sm">
-              <p className="text-slate-500">Job asks for: {item.job_text}</p>
-              <p className="mt-1 text-slate-800">Your resume: {item.resume_text}</p>
-              <p className="mt-1 text-xs text-slate-500">
-                Similarity {item.score.toFixed(2)}
-              </p>
+            <li
+              key={item.job_text}
+              className="rounded-lg border border-line bg-cream/50 p-3 text-sm"
+            >
+              <p className="text-muted">Job asks for: {item.job_text}</p>
+              <p className="mt-1 text-ink">Your resume: {item.resume_text}</p>
+              <p className="mt-1 text-xs text-muted">Similarity {item.score.toFixed(2)}</p>
             </li>
           ))}
         </ul>
       )}
 
-      <Link
-        to={`/gap/${report.id}`}
-        className="mt-6 inline-block rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
-      >
+      <Link to={`/gap/${report.id}`} className="btn btn-primary mt-8">
         View skill gap and improvement plan
       </Link>
 
-      <p className="mt-4 text-xs text-slate-500">{report.notice}</p>
+      <p className="mt-4 text-xs text-muted">{report.notice}</p>
     </article>
   )
 }
@@ -180,27 +174,27 @@ export default function MatchPage() {
 
   return (
     <section>
-      <h2 className="text-xl font-semibold text-slate-900">Match a resume to a job</h2>
-      <p className="mt-1 text-sm text-slate-600">
+      <h2 className="page-title">Match a resume to a job</h2>
+      <p className="mt-2 text-sm text-muted">
         Compare one of your resumes with a job you are tracking. The job needs a description.
       </p>
 
       {missingData && (
-        <p className="mt-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
+        <p className="alert alert-warning mt-4">
           You need at least one resume and one application with a job description.{' '}
-          <Link to="/resumes" className="font-medium underline">
+          <Link to="/resumes" className="link">
             Resumes
           </Link>{' '}
           ·{' '}
-          <Link to="/applications" className="font-medium underline">
+          <Link to="/applications" className="link">
             Applications
           </Link>
         </p>
       )}
 
-      <form onSubmit={handleCompare} className="mt-4 space-y-4">
+      <form onSubmit={handleCompare} className="card mt-6 space-y-4 p-6">
         <div>
-          <label htmlFor="match-resume" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="match-resume" className="label">
             Resume
           </label>
           <select
@@ -208,7 +202,7 @@ export default function MatchPage() {
             value={resumeId}
             onChange={(event) => setResumeId(event.target.value)}
             disabled={!loaded}
-            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900"
+            className="field mt-1"
           >
             <option value="">{loaded ? 'Choose a resume' : 'Loading...'}</option>
             {resumes?.map((item) => (
@@ -219,7 +213,7 @@ export default function MatchPage() {
           </select>
         </div>
         <div>
-          <label htmlFor="match-job" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="match-job" className="label">
             Job application
           </label>
           <select
@@ -227,7 +221,7 @@ export default function MatchPage() {
             value={applicationId}
             onChange={(event) => setApplicationId(event.target.value)}
             disabled={!loaded}
-            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900"
+            className="field mt-1"
           >
             <option value="">{loaded ? 'Choose a job application' : 'Loading...'}</option>
             {applications?.map((item) => (
@@ -237,22 +231,18 @@ export default function MatchPage() {
             ))}
           </select>
         </div>
-        <button
-          type="submit"
-          disabled={comparing}
-          className="rounded-lg bg-indigo-600 px-5 py-2 font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
-        >
+        <button type="submit" disabled={comparing} className="btn btn-primary">
           {comparing ? 'Comparing...' : 'Compare'}
         </button>
         {comparing && (
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-muted">
             The first comparison can take a few seconds while the language model loads.
           </p>
         )}
       </form>
 
       {error && (
-        <p role="alert" className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p role="alert" className="alert alert-error mt-4">
           {error}
         </p>
       )}
