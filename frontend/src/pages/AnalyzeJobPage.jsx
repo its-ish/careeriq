@@ -5,18 +5,16 @@ import { useAuth } from '../auth/useAuth'
 
 function SkillList({ title, skills, tone }) {
   return (
-    <div className="mt-4">
-      <h4 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-        {title}
-      </h4>
+    <div className="mt-5">
+      <h4 className="eyebrow">{title}</h4>
       {skills.length === 0 ? (
-        <p className="mt-2 text-sm text-slate-600">None found.</p>
+        <p className="mt-2 text-sm text-muted">None found.</p>
       ) : (
         <ul aria-label={title} className="mt-2 flex flex-wrap gap-2">
           {skills.map((skill) => (
-            <li key={skill.name} className={`rounded-full px-3 py-1 text-sm ${tone}`}>
+            <li key={skill.name} className={`rounded-full px-3 py-1 text-sm font-medium ${tone}`}>
               {skill.name}
-              <span className="ml-2 text-xs opacity-70">{skill.category}</span>
+              <span className="ml-2 text-xs font-normal">{skill.category}</span>
             </li>
           ))}
         </ul>
@@ -91,15 +89,15 @@ export default function AnalyzeJobPage() {
 
   return (
     <section>
-      <h2 className="text-xl font-semibold text-slate-900">Analyze a job description</h2>
-      <p className="mt-1 text-sm text-slate-600">
+      <h2 className="page-title">Analyze a job description</h2>
+      <p className="mt-2 text-sm text-muted">
         Pick an application, paste its job description and CareerIQ finds the skills it
         mentions. Analysing saves the description you paste on that job.
       </p>
 
-      <form onSubmit={handleAnalyze} className="mt-4 space-y-4">
+      <form onSubmit={handleAnalyze} className="card mt-6 space-y-4 p-6">
         <div>
-          <label htmlFor="application" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="application" className="label">
             Application
           </label>
           <select
@@ -107,7 +105,7 @@ export default function AnalyzeJobPage() {
             value={selectedId}
             onChange={handleSelect}
             disabled={applications === null}
-            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900"
+            className="field mt-1"
           >
             <option value="">
               {applications === null ? 'Loading...' : 'Choose an application'}
@@ -119,14 +117,14 @@ export default function AnalyzeJobPage() {
             ))}
           </select>
           {applications !== null && applications.length === 0 && (
-            <p className="mt-2 text-sm text-slate-600">
+            <p className="mt-2 text-sm text-muted">
               You have no applications yet. Add one first, then come back.
             </p>
           )}
         </div>
 
         <div>
-          <label htmlFor="jd" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="jd" className="label">
             Job description
           </label>
           <textarea
@@ -135,53 +133,45 @@ export default function AnalyzeJobPage() {
             maxLength={20000}
             value={description}
             onChange={(event) => setDescription(event.target.value)}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+            className="field mt-1"
           />
         </div>
 
-        <button
-          type="submit"
-          disabled={analyzing}
-          className="rounded-lg bg-indigo-600 px-5 py-2 font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
-        >
+        <button type="submit" disabled={analyzing} className="btn btn-primary">
           {analyzing ? 'Analyzing...' : 'Analyze'}
         </button>
       </form>
 
       {error && (
-        <p role="alert" className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p role="alert" className="alert alert-error mt-4">
           {error}
         </p>
       )}
 
       {result && (
-        <article className="mt-6 rounded-2xl bg-white p-6 shadow-sm">
-          <h3 className="text-lg font-semibold text-slate-900">Skills found</h3>
+        <article className="card mt-6 p-6">
+          <h3 className="section-title">Skills found</h3>
           {result.skills.length === 0 ? (
-            <p className="mt-2 text-slate-600">
+            <p className="mt-2 text-muted">
               No skills from our list were found. The list covers common technical skills
               and does not include everything.
             </p>
           ) : (
             <>
-              <SkillList
-                title="Required skills"
-                skills={required}
-                tone="bg-indigo-50 text-indigo-700"
-              />
+              <SkillList title="Required skills" skills={required} tone="bg-ink text-cream" />
               <SkillList
                 title="Preferred skills"
                 skills={preferred}
-                tone="bg-slate-100 text-slate-700"
+                tone="bg-whisper text-ink"
               />
             </>
           )}
           {result.years_of_experience !== null && (
-            <p className="mt-4 text-sm text-slate-700">
+            <p className="mt-5 text-sm text-ink">
               Experience mentioned: {result.years_of_experience} years
             </p>
           )}
-          <p className="mt-4 text-xs text-slate-500">
+          <p className="alert alert-info mt-5">
             Skills are matched against a fixed list. Required and preferred are guessed
             from wording such as "nice to have", so please check them yourself.
           </p>
