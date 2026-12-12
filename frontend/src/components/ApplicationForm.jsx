@@ -48,11 +48,8 @@ export default function ApplicationForm({ initial, submitLabel, onSubmit }) {
     }
   }
 
-  const textareaClass =
-    'mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200'
-
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-5">
       <TextField
         id="company"
         label="Company"
@@ -69,7 +66,7 @@ export default function ApplicationForm({ initial, submitLabel, onSubmit }) {
         value={values.job_title}
         onChange={change('job_title')}
       />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-5 sm:grid-cols-2">
         <TextField
           id="location"
           label="Location"
@@ -94,16 +91,16 @@ export default function ApplicationForm({ initial, submitLabel, onSubmit }) {
         value={values.posting_url}
         onChange={change('posting_url')}
       />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label htmlFor="form-status" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="form-status" className="label">
             Status
           </label>
           <select
             id="form-status"
             value={values.status}
             onChange={change('status')}
-            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900"
+            className="field mt-1"
           >
             {STATUSES.map((name) => (
               <option key={name} value={name}>
@@ -121,7 +118,7 @@ export default function ApplicationForm({ initial, submitLabel, onSubmit }) {
         />
       </div>
       <div>
-        <label htmlFor="description" className="block text-sm font-medium text-slate-700">
+        <label htmlFor="description" className="label">
           Job description
         </label>
         <textarea
@@ -130,11 +127,11 @@ export default function ApplicationForm({ initial, submitLabel, onSubmit }) {
           maxLength={20000}
           value={values.job_description}
           onChange={change('job_description')}
-          className={textareaClass}
+          className="field mt-1"
         />
       </div>
       <div>
-        <label htmlFor="notes" className="block text-sm font-medium text-slate-700">
+        <label htmlFor="notes" className="label">
           Notes
         </label>
         <textarea
@@ -143,19 +140,15 @@ export default function ApplicationForm({ initial, submitLabel, onSubmit }) {
           maxLength={5000}
           value={values.notes}
           onChange={change('notes')}
-          className={textareaClass}
+          className="field mt-1"
         />
       </div>
       {error && (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p role="alert" className="alert alert-error">
           {error}
         </p>
       )}
-      <button
-        type="submit"
-        disabled={submitting}
-        className="rounded-lg bg-indigo-600 px-5 py-2 font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
-      >
+      <button type="submit" disabled={submitting} className="btn btn-primary px-5">
         {submitting ? 'Saving...' : submitLabel}
       </button>
     </form>

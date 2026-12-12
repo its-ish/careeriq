@@ -6,7 +6,7 @@ import ApplicationForm from '../components/ApplicationForm'
 
 function BackLink() {
   return (
-    <Link to="/applications" className="text-sm font-medium text-indigo-700">
+    <Link to="/applications" className="link text-sm">
       ← Back to applications
     </Link>
   )
@@ -23,8 +23,8 @@ export function AddApplicationPage() {
   return (
     <section>
       <BackLink />
-      <h2 className="mt-3 text-xl font-semibold text-slate-900">Add application</h2>
-      <div className="mt-6 rounded-2xl bg-white p-6 shadow-sm">
+      <h2 className="page-title mt-4">Add application</h2>
+      <div className="card mt-6 p-6">
         <ApplicationForm submitLabel="Save application" onSubmit={handleSubmit} />
       </div>
     </section>
@@ -59,15 +59,15 @@ export function EditApplicationPage() {
   return (
     <section>
       <BackLink />
-      <h2 className="mt-3 text-xl font-semibold text-slate-900">Edit application</h2>
+      <h2 className="page-title mt-4">Edit application</h2>
       {error && (
-        <p role="alert" className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p role="alert" className="alert alert-error mt-4">
           {error}
         </p>
       )}
-      {!application && !error && <p className="mt-4 text-slate-600">Loading...</p>}
+      {!application && !error && <p className="mt-4 text-muted">Loading...</p>}
       {application && (
-        <div className="mt-6 rounded-2xl bg-white p-6 shadow-sm">
+        <div className="card mt-6 p-6">
           <ApplicationForm
             initial={{
               company_name: application.company_name ?? '',
