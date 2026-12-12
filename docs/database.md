@@ -1,10 +1,14 @@
 # CareerIQ Database Design
 
+13 application tables in PostgreSQL, created by nine Alembic migrations (latest revision `44429ee88bd8`). This page was written from the live schema, using `information_schema.columns` and `pg_constraint`.
+
 ```mermaid
 erDiagram
-    users ||--o{ resumes : uploads
     users ||--o{ companies : records
     users ||--o{ jobs : saves
+    users ||--o{ resumes : uploads
+    users ||--o{ skill_recommendations : tracks
+    users ||--o{ interview_questions : saves
     companies |o--o{ jobs : offers
     jobs ||--o| applications : "tracked as"
     applications ||--o{ application_status_history : has
@@ -15,16 +19,10 @@ erDiagram
     skills ||--o{ job_skills : "requested in"
     resumes ||--o{ match_reports : "compared in"
     jobs ||--o{ match_reports : "compared in"
-    skills ||--o{ learning_resources : has
-    users ||--o{ skill_recommendations : receives
     jobs ||--o{ skill_recommendations : prompts
     skills ||--o{ skill_recommendations : targets
-    users |o--o{ interview_questions : owns
-    jobs |o--o{ interview_questions : prompts
-    resumes |o--o{ interview_questions : prompts
+    jobs ||--o{ interview_questions : prompts
     skills |o--o{ interview_questions : covers
-    users ||--o{ saved_questions : saves
-    interview_questions ||--o{ saved_questions : "saved as"
 
     users {
         int id PK
@@ -33,24 +31,15 @@ erDiagram
         string password_hash
         datetime created_at
     }
-    resumes {
-        int id PK
-        int user_id FK
-        string file_name
-        text extracted_text
-        text education
-        text experience
-        datetime uploaded_at
-    }
     companies {
         int id PK
         int user_id FK
-        string name
+        string name "unique per user"
     }
     jobs {
         int id PK
         int user_id FK
-        int company_id FK
+        int company_id FK "optional"
         string title
         text description
         string location
@@ -62,14 +51,14 @@ erDiagram
     applications {
         int id PK
         int job_id FK, UK
-        string status
+        string status "enum of 7 statuses"
         date applied_date
         text notes
     }
     application_status_history {
         int id PK
         int application_id FK
-        string status
+        string status "enum"
         datetime changed_at
     }
     interviews {
@@ -78,6 +67,15 @@ erDiagram
         datetime scheduled_at
         string round_name
         text notes
+    }
+    resumes {
+        int id PK
+        int user_id FK
+        string file_name
+        text extracted_text
+        text education
+        text experience
+        datetime uploaded_at
     }
     skills {
         int id PK
@@ -102,13 +100,6 @@ erDiagram
         json details
         datetime created_at
     }
-    learning_resources {
-        int id PK
-        int skill_id FK
-        string title
-        string url
-        string level
-    }
     skill_recommendations {
         int id PK
         int user_id FK
@@ -121,21 +112,55 @@ erDiagram
         int id PK
         int user_id FK
         int job_id FK
-        int resume_id FK
-        int skill_id FK
-        text question_text
+        int skill_id FK "optional"
+        string question_text
         string category
         string difficulty
-    }
-    saved_questions {
-        int user_id PK, FK
-        int question_id PK, FK
         string progress
+        datetime created_at
     }
 ```
 
+## Delete rules
+
+Every foreign key below cascades unless noted, so deleting a record removes what depends on it.
+
+| Child column | Parent | When the parent is deleted |
+|--------------|--------|----------------------------|
+| companies.user_id, jobs.user_id, resumes.user_id, skill_recommendations.user_id, interview_questions.user_id | users | the child row is deleted |
+| jobs.company_id | companies | **set to NULL** (the job stays) |
+| applications.job_id, job_skills.job_id, match_reports.job_id, skill_recommendations.job_id, interview_questions.job_id | jobs | the child row is deleted |
+| application_status_history.application_id, interviews.application_id | applications | the child row is deleted |
+| resume_skills.resume_id, match_reports.resume_id | resumes | the child row is deleted |
+| resume_skills.skill_id, job_skills.skill_id, skill_recommendations.skill_id | skills | the child row is deleted |
+| interview_questions.skill_id | skills | **set to NULL** (the question stays) |
+
+Deleting a user therefore removes all of that user's companies, jobs, applications, status history, interviews, resumes, matches, roadmap progress and saved questions. A test proves that deleting an account removes only that user's data. The shared `skills` rows are never removed.
+
+## Uniqueness rules
+
+| Rule | Meaning |
+|------|---------|
+| `applications.job_id` is unique | One application per job |
+| `companies (user_id, name)` is unique | A company name is stored once per user |
+| `skills.name` is unique | One row per skill, shared by every user |
+| `skill_recommendations (user_id, job_id, skill_id)` is unique | One progress row per skill and job |
+| `interview_questions (user_id, job_id, question_text)` is unique | Saving the same question twice keeps one row |
+| `users.email` is unique | Enforced by a unique index |
+
 ## Design rules
-- A company, job or resume is visible only to its owner.
+- Users own companies, jobs, resumes, roadmap progress and saved questions directly. Applications, interviews, status history and match reports are owned **through** their job, application or resume. Every query filters by the signed-in user, and another user's record returns 404.
+- Linked records must belong to the same user. The API checks the owner of both records before creating a match. The schema doesn't enforce this on its own.
 - A job can exist without an application or a known company.
-- A question with no user belongs to the shared question bank.
-- Linked records must belong to the same user.
+- Statuses are a PostgreSQL enum. Progress, priority, category and difficulty are plain strings that the API validates. The database has no CHECK constraints.
+- Timestamps are stored with a time zone.
+- `match_reports` are snapshots. `details` holds the detailed report, while the skill gap and the roadmap are recomputed each time they are viewed.
+- The curated lists (skills, related skills, learning resources, interview question bank) live in Python data files, not tables.
+- Only questions the user chooses to save are stored. Practice questions are regenerated on demand.
+- Only the extracted text of a resume is stored, never the PDF.
+
+## Changes from the original design
+- No `learning_resources` table: the curated links are a tested Python file.
+- No `saved_questions` table: `interview_questions` holds only saved questions, with a `progress` column.
+- `interview_questions` has no `resume_id`, and every question belongs to a user. There is no shared question bank.
+- `skill_recommendations` stores per-skill progress, and the plan itself is recomputed.
