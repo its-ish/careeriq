@@ -15,16 +15,16 @@ export default class ErrorBoundary extends Component {
     if (!this.state.hasError) return this.props.children
 
     return (
-      <div role="alert" className="rounded-2xl bg-white p-6 shadow-sm">
-        <h2 className="text-lg font-semibold text-slate-900">Something went wrong</h2>
-        <p className="mt-2 text-sm text-slate-600">
+      <div role="alert" className="card p-6">
+        <h2 className="section-title">Something went wrong</h2>
+        <p className="mt-2 text-sm text-muted">
           This page could not be displayed. Try again, and if it keeps happening, reload the
           page or go to another page from the menu.
         </p>
         <button
           type="button"
           onClick={() => this.setState({ hasError: false })}
-          className="mt-4 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+          className="btn btn-primary mt-4"
         >
           Try again
         </button>

@@ -46,3 +46,77 @@
     outline-offset: 2px;
   }
 }
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-primary {
+    @apply bg-blood text-paper hover:bg-blood-strong;
+  }
+
+  .btn-secondary {
+    @apply border border-field bg-paper text-ink hover:bg-whisper;
+  }
+
+  .btn-danger {
+    @apply border border-danger bg-paper text-danger hover:bg-danger-bg;
+  }
+
+  .link {
+    @apply font-medium text-blood underline underline-offset-2 hover:text-blood-strong;
+  }
+
+  .card {
+    @apply rounded-xl border border-line bg-paper;
+  }
+
+  .field {
+    @apply w-full rounded-lg border border-field bg-paper px-3 py-2 text-ink placeholder:text-muted focus:border-blood disabled:opacity-60;
+  }
+
+  .label {
+    @apply block text-sm font-medium text-ink;
+  }
+
+  .alert {
+    @apply rounded-lg border px-3 py-2 text-sm;
+  }
+
+  .alert-error {
+    @apply border-danger/30 bg-danger-bg text-danger;
+  }
+
+  .alert-success {
+    @apply border-success/30 bg-success-bg text-success;
+  }
+
+  .alert-warning {
+    @apply border-warning/30 bg-warning-bg text-warning;
+  }
+
+  .alert-info {
+    @apply border-mist bg-whisper/50 text-ink;
+  }
+
+  .badge {
+    @apply inline-block rounded-full px-2.5 py-0.5 text-xs font-medium;
+  }
+
+  .chip {
+    @apply inline-block rounded-full bg-whisper px-3 py-1 text-sm text-ink;
+  }
+
+  .page-title {
+    @apply font-display text-3xl font-semibold text-ink;
+  }
+
+  .section-title {
+    @apply font-display text-xl font-semibold text-ink;
+  }
+
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-wide text-muted;
+  }
+}
