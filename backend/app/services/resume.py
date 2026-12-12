@@ -47,7 +47,14 @@ def extract_text(data: bytes) -> str:
             raise ResumeError(400, "Password-protected PDFs are not supported.")
         if document.page_count > MAX_PAGES:
             raise ResumeError(400, f"The PDF has more than {MAX_PAGES} pages.")
-        pages = [page.get_text() for page in document]
+        pages = []
+        collected = 0
+        for page in document:
+            text = page.get_text()
+            pages.append(text)
+            collected += len(text)
+            if collected >= MAX_TEXT_CHARS:
+                break
     except ResumeError:
         raise
     except Exception:
